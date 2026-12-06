@@ -34,12 +34,16 @@ steps:
   args:
     - '-c'
     - |
+      set -e
+      if gcloud run jobs describe acalmo-collectstatic --region ${_SERVICE_REGION} --format=yaml 2>/dev/null | grep -q 'storage-default-backend'; then
+        gcloud run jobs update acalmo-collectstatic --region ${_SERVICE_REGION} --remove-secrets=${_MIGRATED_SECRETS}
+      fi
       gcloud run jobs deploy acalmo-collectstatic \
         --image ${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA \
         --region ${_SERVICE_REGION} \
         --service-account ${_SERVICE_ACCOUNT} \
         ${_COMMON_FLAGS} \
-        --command python --args manage.py,collectstatic,--noinput && \
+        --command python --args manage.py,collectstatic,--noinput
       gcloud run jobs execute acalmo-collectstatic --region ${_SERVICE_REGION} --wait
   id: 'collect-static'
   waitFor: ['push-image']
@@ -50,12 +54,16 @@ steps:
   args:
     - '-c'
     - |
+      set -e
+      if gcloud run jobs describe acalmo-migrate --region ${_SERVICE_REGION} --format=yaml 2>/dev/null | grep -q 'storage-default-backend'; then
+        gcloud run jobs update acalmo-migrate --region ${_SERVICE_REGION} --remove-secrets=${_MIGRATED_SECRETS}
+      fi
       gcloud run jobs deploy acalmo-migrate \
         --image ${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA \
         --region ${_SERVICE_REGION} \
         --service-account ${_SERVICE_ACCOUNT} \
         ${_COMMON_FLAGS} \
-        --command python --args manage.py,migrate && \
+        --command python --args manage.py,migrate
       gcloud run jobs execute acalmo-migrate --region ${_SERVICE_REGION} --wait
   id: 'run-migrations'
   waitFor: ['push-image']
@@ -66,11 +74,16 @@ steps:
   args:
     - '-c'
     - |
+      set -e
+      if gcloud run services describe ${_SERVICE_NAME} --region ${_SERVICE_REGION} --format=yaml 2>/dev/null | grep -q 'storage-default-backend'; then
+        gcloud run services update ${_SERVICE_NAME} --region ${_SERVICE_REGION} --remove-secrets=${_MIGRATED_SECRETS} --no-traffic
+      fi
       gcloud run deploy ${_SERVICE_NAME} \
         --image ${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA \
         --region ${_SERVICE_REGION} \
         --service-account ${_SERVICE_ACCOUNT} \
         ${_COMMON_FLAGS}
+      gcloud run services update-traffic ${_SERVICE_NAME} --region ${_SERVICE_REGION} --to-latest
   id: 'deploy'
   waitFor: ['collect-static', 'run-migrations']
 
@@ -84,6 +97,7 @@ substitutions:
   _REPOSITORY: 'acalmo-web'
   _IMAGE: 'acalmo-web'
   _SERVICE_ACCOUNT: 'acalmo-web-sa@${PROJECT_ID}.iam.gserviceaccount.com'
+  _MIGRATED_SECRETS: 'STORAGE_DEFAULT_BACKEND,STORAGE_STATIC_BACKEND,EMAIL_BACKEND,EMAIL_PORT,SESSION_COOKIE_SECURE,CSRF_COOKIE_SECURE,SECURE_SSL_REDIRECT,SECURE_HSTS_SECONDS,SECURE_HSTS_INCLUDE_SUBDOMAINS,SECURE_HSTS_PRELOAD,RECAPTCHA_REQUIRED_SCORE'
   _COMMON_FLAGS: >-
     --set-env-vars=DJANGO_SETTINGS_MODULE=acalmo.settings,STORAGE_DEFAULT_BACKEND=storages.backends.gcloud.GoogleCloudStorage,STORAGE_STATIC_BACKEND=storages.backends.gcloud.GoogleCloudStorage,EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend,EMAIL_PORT=587,SESSION_COOKIE_SECURE=True,CSRF_COOKIE_SECURE=True,SECURE_SSL_REDIRECT=True,SECURE_HSTS_SECONDS=31536000,SECURE_HSTS_INCLUDE_SUBDOMAINS=True,SECURE_HSTS_PRELOAD=True,RECAPTCHA_REQUIRED_SCORE=0.50
     --set-secrets=SECRET_KEY=secret-key:latest,ALLOWED_HOSTS=allowed-hosts:latest,DATABASE_URL=database-url:latest,GS_BUCKET_NAME=gs-bucket-name:latest,GS_PROJECT_ID=gs-project-id:latest,EMAIL_HOST=email-host:latest,EMAIL_HOST_PASSWORD=email-host-password:latest,EMAIL_HOST_USER=email-host-user:latest,CSRF_TRUSTED_ORIGINS=csrf-trusted-origins:latest,CACHE_BACKEND=cache-backend:latest,CACHE_LOCATION=cache-location:latest,RECAPTCHA_PUBLIC_KEY=recaptcha-public-key:latest,RECAPTCHA_PRIVATE_KEY=recaptcha-private-key:latest,CHATBOT_API_URL=chatbot-api-url:latest
