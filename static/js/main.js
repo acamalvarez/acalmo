@@ -147,42 +147,44 @@ window.addEventListener('scroll', onScroll, { passive: true });
 
 /*==================== DARK LIGHT THEME ====================*/
 const themeButton = document.getElementById('theme-button');
+const themeIcon = themeButton ? themeButton.querySelector('i') : null;
 const darkTheme = 'dark-theme';
-const iconTheme = 'uil-sun';
+
+const applyTheme = (isDark) => {
+    document.body.classList.toggle(darkTheme, isDark);
+    if (themeIcon) {
+        themeIcon.classList.toggle('uil-sun', isDark);
+        themeIcon.classList.toggle('uil-moon', !isDark);
+    }
+};
 
 // Check for previously saved theme or system preference
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 const selectedTheme = localStorage.getItem('selected-theme');
-const selectedIcon = localStorage.getItem('selected-icon');
-
-const getCurrentTheme = () => document.body.classList.contains(darkTheme) ? 'dark' : 'light';
-const getCurrentIcon = () => themeButton.classList.contains(iconTheme) ? 'uil-moon' : 'uil-sun';
 
 if (selectedTheme) {
     // User explicitly chose a theme — respect it
-    document.body.classList[selectedTheme === 'dark' ? 'add' : 'remove'](darkTheme);
-    themeButton.classList[selectedIcon === 'uil-moon' ? 'add' : 'remove'](iconTheme);
+    applyTheme(selectedTheme === 'dark');
 } else if (prefersDark) {
     // No explicit choice — follow OS preference
-    document.body.classList.add(darkTheme);
-    themeButton.classList.add(iconTheme);
+    applyTheme(true);
 }
 
 // Listen for OS theme changes in real time
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     if (!localStorage.getItem('selected-theme')) {
-        document.body.classList[e.matches ? 'add' : 'remove'](darkTheme);
-        themeButton.classList[e.matches ? 'add' : 'remove'](iconTheme);
+        applyTheme(e.matches);
     }
 });
 
 // Toggle theme manually
-themeButton.addEventListener('click', () => {
-    document.body.classList.toggle(darkTheme);
-    themeButton.classList.toggle(iconTheme);
-    localStorage.setItem('selected-theme', getCurrentTheme());
-    localStorage.setItem('selected-icon', getCurrentIcon());
-});
+if (themeButton) {
+    themeButton.addEventListener('click', () => {
+        const isDark = !document.body.classList.contains(darkTheme);
+        applyTheme(isDark);
+        localStorage.setItem('selected-theme', isDark ? 'dark' : 'light');
+    });
+}
 
 /*==================== REMOVE MESSAGE ====================*/
 const messages = document.querySelectorAll('.message');

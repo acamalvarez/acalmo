@@ -35,26 +35,46 @@
 
     <form method="post" action="/" class="contact__form grid">
       {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="contact__error" role="alert">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
       <div class="contact__inputs grid">
         <div class="contact__content">
           <label for="{{ form.name.id_for_label }}" class="contact__label">Name</label>
           {{ form.name }}
+          {% if form.name.errors %}
+            <div class="contact__error" role="alert">{{ form.name.errors }}</div>
+          {% endif %}
         </div>
         <div class="contact__content">
           <label for="{{ form.email.id_for_label }}" class="contact__label">Email</label>
           {{ form.email }}
+          {% if form.email.errors %}
+            <div class="contact__error" role="alert">{{ form.email.errors }}</div>
+          {% endif %}
         </div>
       </div>
       <div class="contact__content">
         <label for="{{ form.subject.id_for_label }}" class="contact__label">Subject</label>
         {{ form.subject }}
+        {% if form.subject.errors %}
+          <div class="contact__error" role="alert">{{ form.subject.errors }}</div>
+        {% endif %}
       </div>
       <div class="contact__content">
         <label for="{{ form.message.id_for_label }}" class="contact__label">Message</label>
         {{ form.message }}
+        {% if form.message.errors %}
+          <div class="contact__error" role="alert">{{ form.message.errors }}</div>
+        {% endif %}
       </div>
 
       {{ form.captcha }}
+      {% if form.captcha.errors %}
+        <div class="contact__error" role="alert">{{ form.captcha.errors }}</div>
+      {% endif %}
 
       <div>
         <button class="button button--flex">

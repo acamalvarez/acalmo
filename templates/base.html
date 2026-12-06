@@ -17,7 +17,7 @@
   <meta property="og:title" content="Andrés Álvarez | Python Developer">
   <meta property="og:description" content="Portfolio showcasing projects, skills, publications, and experience.">
   <meta property="og:url" content="https://acalmo.me">
-  <meta property="og:image" content="{% static 'img/perfil.png' %}">
+  <meta property="og:image" content="{% if og_image_url %}{{ og_image_url }}{% else %}{% static 'img/perfil.png' %}{% endif %}">
 
   <!--==================== PRECONNECT ====================-->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,7 +94,7 @@
   {% endblock footer %}
 
   <!--==================== SCROLL TOP ====================-->
-  <a href="/" class="scrollup" id="scroll-up">
+  <a href="#home" class="scrollup" id="scroll-up" aria-label="Scroll to top">
     <i class="uil uil-arrow-up scrollup__icon"></i>
   </a>
 
@@ -109,9 +109,6 @@
   
   <!--==================== CHATBOT ====================-->
   {% include "chatbot_widget.html" %}
-  <script>
-    window.CHATBOT_API_URL = "{{ chatbot_api_url }}";
-  </script>
   <script defer src="{% static 'js/chatbot.js' %}"></script>
 </body>
 

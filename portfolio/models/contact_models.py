@@ -8,5 +8,8 @@ class Contact(models.Model):
     subject = models.CharField(max_length=127)
     message = models.TextField()
 
+    class Meta:
+        ordering = ["-created_at"]
+
     def __str__(self) -> str:
         return self.name

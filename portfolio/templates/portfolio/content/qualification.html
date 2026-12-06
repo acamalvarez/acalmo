@@ -15,77 +15,82 @@
       </div>
     </div>
 
-    <div class="qualification__sections"></div>
+    <div class="qualification__sections">
 
-    <div class="qualification__content qualification__active" data-content id="education">
+      <div class="qualification__content qualification__active" data-content id="education">
 
-      {% for education in educations %}
-        <div class="qualification__data">
+        {% for education in educations %}
+          <div class="qualification__data">
 
-          {% if forloop.counter|divisibleby:2 %}
-            <div></div>
+            {% if forloop.counter|divisibleby:2 %}
+              <div></div>
+
+              <div>
+                <span class="qualification__rounder"></span>
+                {% if not forloop.last %}
+                  <span class="qualification__line"></span>
+                {% endif %}
+              </div>
+            {% endif %}
 
             <div>
-              <span class="qualification__rounder"></span>
-              {% if not forloop.last %}
-                <span class="qualification__line"></span>
-              {% endif %}
+              <h3 class="qualification__title">{{ education.title }}</h3>
+              <span class="qualification__subtitle">{{ education.subtitle }}</span>
+              <div class="qualification__calendar">
+                <i class="uil uil-calendar-alt"></i>
+                {{ education.years }}
+              </div>
             </div>
-          {% endif %}
 
-          <div>
-            <h3 class="qualification__title">{{ education.title }}</h3>
-            <span class="qualification__subtitle">{{ education.subtitle }}</span>
-            <div class="qualification__calendar">
-              <i class="uil uil-calendar-alt"></i>
-              {{ education.years }}
-            </div>
+            {% if not forloop.counter|divisibleby:2 %}
+              <div>
+                <span class="qualification__rounder"></span>
+                {% if not forloop.last %}
+                  <span class="qualification__line"></span>
+                {% endif %}
+              </div>
+            {% endif %}
           </div>
+        {% endfor %}
 
-          {% if not forloop.counter|divisibleby:2 %}
+      </div>
+
+      <div class="qualification__content" data-content id="work">
+        {% for work in works %}
+          <div class="qualification__data">
+
+            {% if forloop.counter|divisibleby:2 %}
+              <div></div>
+
+              <div>
+                <span class="qualification__rounder"></span>
+                {% if not forloop.last %}
+                  <span class="qualification__line"></span>
+                {% endif %}
+              </div>
+            {% endif %}
+
             <div>
-              <span class="qualification__rounder"></span>
-              <span class="qualification__line"></span>
+              <h3 class="qualification__title">{{ work.title }}</h3>
+              <span class="qualification__subtitle">{{ work.subtitle }}</span>
+              <div class="qualification__calendar">
+                <i class="uil uil-calendar-alt"></i>
+                {{ work.years }}
+              </div>
             </div>
-          {% endif %}
-        </div>
-      {% endfor %}
 
-    </div>
-
-    <div class="qualification__content" data-content id="work">
-      {% for work in works %}
-        <div class="qualification__data">
-
-          {% if forloop.counter|divisibleby:2 %}
-            <div></div>
-
-            <div>
-              <span class="qualification__rounder"></span>
-              <span class="qualification__line"></span>
-            </div>
-          {% endif %}
-
-          <div>
-            <h3 class="qualification__title">{{ work.title }}</h3>
-            <span class="qualification__subtitle">{{ work.subtitle }}</span>
-            <div class="qualification__calendar">
-              <i class="uil uil-calendar-alt"></i>
-              {{ work.years }}
-            </div>
+            {% if not forloop.counter|divisibleby:2 %}
+              <div>
+                <span class="qualification__rounder"></span>
+                {% if not forloop.last %}
+                  <span class="qualification__line"></span>
+                {% endif %}
+              </div>
+            {% endif %}
           </div>
+        {% endfor %}
 
-          {% if not forloop.counter|divisibleby:2 %}
-            <div>
-              <span class="qualification__rounder"></span>
-              {% if not forloop.last %}
-                <span class="qualification__line"></span>
-              {% endif %}
-            </div>
-          {% endif %}
-        </div>
-      {% endfor %}
-
+      </div>
     </div>
   </div>
 </section>

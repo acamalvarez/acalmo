@@ -6,5 +6,8 @@ class Publication(models.Model):
     url = models.URLField()
     featured = models.BooleanField(default=True)
 
+    class Meta:
+        ordering = ["id"]
+
     def __str__(self) -> str:
         return self.title

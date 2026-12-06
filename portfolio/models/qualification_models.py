@@ -16,6 +16,9 @@ class Qualification(models.Model):
     start_date = models.DateField()
     end_date = models.DateField(blank=True, null=True)
 
+    class Meta:
+        ordering = ["-start_date"]
+
     def __str__(self) -> str:
         return self.title
 

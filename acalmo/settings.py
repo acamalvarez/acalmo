@@ -51,7 +51,6 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "django.middleware.cache.UpdateCacheMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -59,7 +58,6 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "django.middleware.cache.FetchFromCacheMiddleware",
 ]
 
 ROOT_URLCONF = "acalmo.urls"
@@ -90,14 +88,13 @@ DATABASES = {
     "default": env.db(),
 }
 
-# Caching
+# Caching (used by django-ratelimit)
 CACHES = {
     "default": {
         "BACKEND": env("CACHE_BACKEND", default="django.core.cache.backends.dummy.DummyCache"),
         "LOCATION": env("CACHE_LOCATION", default=""),
     }
 }
-CACHE_MIDDLEWARE_SECONDS = 60 * 60 * 24 * 7
 
 
 # Password validation
@@ -180,6 +177,9 @@ SITE_ID = 1
 # because Cloud Run terminates TLS and forwards requests as HTTP.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+# Extract real client IP behind Cloud Run's reverse proxy for django-ratelimit
+RATELIMIT_IP_META_KEY = "portfolio.views.get_client_ip"
+
 # Security headers
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=False)
@@ -214,6 +214,11 @@ LOGGING = {
         "django.request": {
             "handlers": ["console"],
             "level": "ERROR",
+            "propagate": False,
+        },
+        "portfolio": {
+            "handlers": ["console"],
+            "level": "INFO",
             "propagate": False,
         },
     },

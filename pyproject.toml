@@ -1,7 +1,7 @@
 [project]
 name = "acalmo"
 version = "0.1.0"
-description = "Add your description here"
+description = "Personal Portfolio of a Software Engineer"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

@@ -58,3 +58,11 @@ class URLRoutingTest(TestCase):
     def test_sitemap_url_resolves(self):
         url = reverse("django.contrib.sitemaps.views.sitemap")
         self.assertEqual(url, "/sitemap.xml")
+
+    def test_robots_txt_url_resolves_and_serves_plain_text(self):
+        url = reverse("robots_txt")
+        self.assertEqual(url, "/robots.txt")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/plain")
+        self.assertIn(b"Sitemap:", response.content)

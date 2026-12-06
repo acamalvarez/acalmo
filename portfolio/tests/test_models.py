@@ -128,7 +128,7 @@ class ProjectModelTest(TestCase):
 
     def test_image_upload_to(self):
         field = Project._meta.get_field("image")
-        self.assertEqual(field.upload_to, "media/images/project")
+        self.assertEqual(field.upload_to, "images/project")
 
     def test_url_field_validation(self):
         p = Project(
@@ -330,3 +330,28 @@ class SkillModelTest(TestCase):
     def test_multiple_skills_all_query(self):
         Skill.objects.create(name="C++", start_date=date(2018, 1, 1))
         self.assertEqual(Skill.objects.all().count(), 2)
+
+
+class ModelPackageAndOrderingTest(TestCase):
+    """Tests for portfolio.models exports and deterministic ordering."""
+
+    def test_models_exported_from_package(self):
+        import portfolio.models as models_pkg
+
+        for model_cls in (Contact, Project, Publication, Qualification, Skill, SubSkill):
+            self.assertIs(getattr(models_pkg, model_cls.__name__), model_cls)
+
+    def test_qualification_ordered_newest_start_date_first(self):
+        older = Qualification.objects.create(
+            qualification_type=Qualification.WORK,
+            title="Junior Dev",
+            subtitle="Co A",
+            start_date=date(2018, 1, 1),
+        )
+        newer = Qualification.objects.create(
+            qualification_type=Qualification.WORK,
+            title="Senior Dev",
+            subtitle="Co B",
+            start_date=date(2023, 1, 1),
+        )
+        self.assertEqual(list(Qualification.objects.all()), [newer, older])

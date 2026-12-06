@@ -7,12 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('chatbot-input');
     const messagesBox = document.getElementById('chatbot-messages');
 
-    const EXTERNAL_API_URL = window.CHATBOT_API_URL;
-
-    // Helper to format newlines
-    const formatText = (text) => {
-        return text.replace(/\n/g, '<br>');
-    };
+    const EXTERNAL_API_URL = windowEl ? windowEl.dataset.apiUrl : '';
 
     const createMessageBubble = (sender) => {
         const msgDiv = document.createElement('div');
@@ -24,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const renderStaticMessage = (text, sender) => {
         const msgDiv = createMessageBubble(sender);
-        msgDiv.innerHTML = formatText(text);
+        msgDiv.textContent = text;
         scrollToBottom();
     };
 
@@ -85,6 +80,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showTypingIndicator();
 
+        if (!EXTERNAL_API_URL) {
+            renderStaticMessage('Sorry, the assistant is temporarily unavailable. Please try again later.', 'bot');
+            return;
+        }
+
         try {
             const response = await fetch(EXTERNAL_API_URL, {
                 method: 'POST',
@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!response.ok) {
                 removeTypingIndicator();
-                renderStaticMessage(`Error: ${response.statusText}`, 'bot');
+                renderStaticMessage('Sorry, something went wrong. Please try again later.', 'bot');
                 return;
             }
 
@@ -122,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     charIndex += charsToType;
                     if (charIndex > fullText.length) charIndex = fullText.length;
 
-                    msgDiv.innerHTML = formatText(fullText.substring(0, charIndex));
+                    msgDiv.textContent = fullText.substring(0, charIndex);
                     scrollToBottom();
 
                     setTimeout(processQueue, 20);
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             removeTypingIndicator();
-            renderStaticMessage('Network error. Is the FastAPI backend running?', 'bot');
+            renderStaticMessage('Sorry, the assistant is temporarily unavailable. Please try again later.', 'bot');
             console.error('Chat error:', error);
         }
     });

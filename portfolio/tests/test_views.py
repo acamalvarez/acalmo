@@ -1,8 +1,10 @@
 """Comprehensive tests for the HomeView."""
 
 from datetime import date
+from smtplib import SMTPException
 from unittest.mock import patch
 
+from django.core import mail
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
@@ -21,20 +23,30 @@ class SeedDataMixin:
 
     @classmethod
     def setUpTestData(cls):
-        # Projects — one featured, one not
+        # Projects — featured+active, featured+inactive, and not featured
         cls.featured_project = Project.objects.create(
             title="Featured",
             description="A featured project.",
             url="https://example.com/featured",
-            image="media/images/project/f.png",
+            image="images/project/f.png",
             featured=True,
+            active=True,
+        )
+        cls.inactive_project = Project.objects.create(
+            title="Inactive",
+            description="An inactive featured project.",
+            url="https://example.com/inactive",
+            image="images/project/i.png",
+            featured=True,
+            active=False,
         )
         cls.hidden_project = Project.objects.create(
             title="Hidden",
             description="A hidden project.",
             url="https://example.com/hidden",
-            image="media/images/project/h.png",
+            image="images/project/h.png",
             featured=False,
+            active=True,
         )
 
         # Publications — one featured, one not
@@ -94,11 +106,12 @@ class HomeViewGETTest(SeedDataMixin, TestCase):
         response = self.client.get(self.url)
         self.assertIn("projects", response.context)
 
-    def test_context_projects_only_featured(self):
+    def test_context_projects_only_featured_and_active(self):
         response = self.client.get(self.url)
         projects = list(response.context["projects"])
         self.assertIn(self.featured_project, projects)
         self.assertNotIn(self.hidden_project, projects)
+        self.assertNotIn(self.inactive_project, projects)
 
     def test_context_contains_publications(self):
         response = self.client.get(self.url)
@@ -136,6 +149,19 @@ class HomeViewGETTest(SeedDataMixin, TestCase):
     def test_context_contains_chatbot_api_url(self):
         response = self.client.get(self.url)
         self.assertIn("chatbot_api_url", response.context)
+        self.assertIn(b"data-api-url=", response.content)
+        self.assertNotIn(b"window.CHATBOT_API_URL", response.content)
+
+    def test_og_image_url_is_absolute(self):
+        response = self.client.get(self.url)
+        self.assertIn("og_image_url", response.context)
+        self.assertTrue(response.context["og_image_url"].startswith(("http://", "https://")))
+
+    def test_footer_displays_updated_name(self):
+        response = self.client.get(self.url)
+        content = response.content.decode("utf-8")
+        self.assertIn('<h1 class="footer__title">Andrés Álvarez</h1>', content)
+        self.assertNotIn('<h1 class="footer__title">Camilo</h1>', content)
 
     def test_empty_database_returns_200(self):
         """The view should still render when the database is empty."""
@@ -153,6 +179,7 @@ class HomeViewGETTest(SeedDataMixin, TestCase):
 @override_settings(
     CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}},
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    EMAIL_HOST_USER="owner@acalmo.me",
     RECAPTCHA_TESTING=True,
 )
 class HomeViewValidPOSTTest(SeedDataMixin, TestCase):
@@ -170,16 +197,14 @@ class HomeViewValidPOSTTest(SeedDataMixin, TestCase):
         }
 
     @patch("django_recaptcha.fields.ReCaptchaField.clean")
-    @patch("portfolio.views.send_mail")
-    def test_valid_post_redirects(self, mock_send_mail, mock_clean):
+    def test_valid_post_redirects(self, mock_clean):
         mock_clean.return_value = "PASSED"
         response = self.client.post(self.url, data=self.valid_data)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/")
 
     @patch("django_recaptcha.fields.ReCaptchaField.clean")
-    @patch("portfolio.views.send_mail")
-    def test_valid_post_saves_contact(self, mock_send_mail, mock_clean):
+    def test_valid_post_saves_contact(self, mock_clean):
         mock_clean.return_value = "PASSED"
         self.client.post(self.url, data=self.valid_data)
         self.assertEqual(Contact.objects.count(), 1)
@@ -188,40 +213,38 @@ class HomeViewValidPOSTTest(SeedDataMixin, TestCase):
         self.assertEqual(contact.email, "john@example.com")
 
     @patch("django_recaptcha.fields.ReCaptchaField.clean")
-    @patch("portfolio.views.send_mail")
-    def test_valid_post_sends_email(self, mock_send_mail, mock_clean):
+    def test_valid_post_sends_email_with_reply_to(self, mock_clean):
         mock_clean.return_value = "PASSED"
         self.client.post(self.url, data=self.valid_data)
-        mock_send_mail.assert_called_once()
-        call_kwargs = mock_send_mail.call_args
-        self.assertEqual(call_kwargs[1]["subject"], "Test Subject")
-        self.assertIn("john@example.com", call_kwargs[1]["message"])
-        self.assertIn("John Doe", call_kwargs[1]["message"])
-        self.assertIn("Hello, this is a test.", call_kwargs[1]["message"])
+        self.assertEqual(len(mail.outbox), 1)
+        sent = mail.outbox[0]
+        self.assertEqual(sent.subject, "Test Subject")
+        self.assertEqual(sent.reply_to, ["john@example.com"])
+        self.assertIn("john@example.com", sent.body)
+        self.assertIn("John Doe", sent.body)
+        self.assertIn("Hello, this is a test.", sent.body)
 
     @patch("django_recaptcha.fields.ReCaptchaField.clean")
-    @patch("portfolio.views.send_mail")
-    def test_valid_post_sets_success_message(self, mock_send_mail, mock_clean):
+    def test_valid_post_sets_success_message(self, mock_clean):
         mock_clean.return_value = "PASSED"
         response = self.client.post(self.url, data=self.valid_data, follow=True)
         msgs = list(response.context["messages"])
         self.assertEqual(len(msgs), 1)
         self.assertEqual(str(msgs[0]), "Message sent successfully!")
 
-    # @patch("django_recaptcha.fields.ReCaptchaField.clean")
-    # @patch("portfolio.views.send_mail")
-    # def test_valid_post_email_failure_propagates(self, mock_send_mail, mock_clean):
-    #     """Test that if send_mail raises an exception, the exception propagates."""
-    #     mock_clean.return_value = "PASSED"
-    #     from smtplib import SMTPException
+    @patch("django_recaptcha.fields.ReCaptchaField.clean")
+    @patch("portfolio.views.EmailMessage.send")
+    def test_valid_post_saves_contact_even_when_email_fails(self, mock_send, mock_clean):
+        """SMTP failures should be logged without losing the saved contact submission."""
+        mock_clean.return_value = "PASSED"
+        mock_send.side_effect = SMTPException("SMTP server disconnected")
 
-    #     mock_send_mail.side_effect = SMTPException("SMTP server disconnected")
+        with self.assertLogs("portfolio.views", level="ERROR") as log_ctx:
+            response = self.client.post(self.url, data=self.valid_data)
 
-    #     with self.assertRaises(SMTPException):
-    #         self.client.post(self.url, data=self.valid_data)
-
-    #     # Ensure contact wasn't saved because exception aborted the transaction/flow
-    #     self.assertEqual(Contact.objects.count(), 0)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Contact.objects.count(), 1)
+        self.assertTrue(any("Failed to send contact notification email" in entry for entry in log_ctx.output))
 
 
 # ---------------------------------------------------------------------------
@@ -280,3 +303,10 @@ class HomeViewInvalidPOSTTest(SeedDataMixin, TestCase):
         self.assertIn("skills", response.context)
         self.assertIn("educations", response.context)
         self.assertIn("works", response.context)
+
+    def test_invalid_post_renders_error_messages_in_html(self):
+        """Validation errors should be rendered visibly in the contact form HTML."""
+        response = self.client.post(self.url, data={"name": "", "email": "bad", "subject": "", "message": ""})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'class="contact__error"', response.content)
+        self.assertIn(b"Enter a valid email address.", response.content)
