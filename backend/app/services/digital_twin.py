@@ -2,7 +2,7 @@ import functools
 from collections.abc import AsyncIterator
 
 from google import genai
-from google.genai.types import GenerateContentConfig, GenerateContentResponse, ThinkingConfig
+from google.genai.types import GenerateContentConfig, GenerateContentResponse, ThinkingConfig, ThinkingLevel
 
 from app.config import Settings
 from app.services.content import PortfolioContent
@@ -39,11 +39,8 @@ def build_content_config(settings: Settings, portfolio: PortfolioContent) -> Gen
         f"{base_instruction}\n\n{SECURITY_GUARDRAILS}\n\n---\nLive Portfolio Data:\n{portfolio.to_prompt_context()}"
     )
     return GenerateContentConfig(
-        temperature=0,
-        top_p=0.95,
-        top_k=40,
         max_output_tokens=settings.gemini_max_output_tokens,
-        thinking_config=ThinkingConfig(thinking_budget=settings.gemini_thinking_budget),
+        thinking_config=ThinkingConfig(thinking_level=ThinkingLevel(settings.gemini_thinking_level)),
         system_instruction=system_instruction,
     )
 

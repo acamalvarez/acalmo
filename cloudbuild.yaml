@@ -90,7 +90,7 @@ substitutions:
     --max-instances=5
     --concurrency=40
     --timeout=60
-    --set-env-vars=ENVIRONMENT=production,SITE_URL=https://acalmo.me,RECAPTCHA_ENABLED=true,RECAPTCHA_REQUIRED_SCORE=0.5,CONTACT_FROM_EMAIL=noreply@acalmo.me,CONTACT_TO_EMAIL=hi@acalmo.me,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${_SERVICE_REGION},GEMINI_MODEL=gemini-2.5-flash,GEMINI_MAX_OUTPUT_TOKENS=1024,GEMINI_THINKING_BUDGET=0
+    --set-env-vars=ENVIRONMENT=production,SITE_URL=https://acalmo.me,RECAPTCHA_ENABLED=true,RECAPTCHA_REQUIRED_SCORE=0.5,CONTACT_FROM_EMAIL=onboarding@resend.dev,CONTACT_TO_EMAIL=dev@acalmo.me,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=global,GEMINI_MODEL=gemini-3.5-flash-lite,GEMINI_MAX_OUTPUT_TOKENS=1024,GEMINI_THINKING_LEVEL=MINIMAL
     --set-secrets=RESEND_API_KEY=resend-api-key:latest,RECAPTCHA_SITE_KEY=recaptcha-public-key:latest,RECAPTCHA_SECRET_KEY=recaptcha-private-key:latest,TWIN_INSTRUCTIONS=twin-instructions-secret:latest
 
 options:

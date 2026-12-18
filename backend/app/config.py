@@ -1,5 +1,6 @@
 import functools
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlparse
 
 from pydantic import Field, field_validator
@@ -31,10 +32,10 @@ class Settings(BaseSettings):
 
     # Digital Twin (Vertex AI / Google GenAI)
     google_cloud_project: str = ""
-    google_cloud_location: str = "us-central1"
-    gemini_model: str = "gemini-2.5-flash"
+    google_cloud_location: str = "global"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_max_output_tokens: int = Field(default=1024, ge=64, le=4096)
-    gemini_thinking_budget: int = Field(default=0, ge=0, le=4096)
+    gemini_thinking_level: Literal["MINIMAL", "LOW", "MEDIUM", "HIGH"] = "MINIMAL"
     gemini_init_timeout_seconds: float = Field(default=15.0, gt=0.0, le=60.0)
     gemini_stream_timeout_seconds: float = Field(default=30.0, gt=0.0, le=120.0)
     twin_instructions: str = ""
@@ -49,6 +50,13 @@ class Settings(BaseSettings):
     def assemble_csv_list(cls, value: str | list[str]) -> list[str]:
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("gemini_thinking_level", mode="before")
+    @classmethod
+    def normalize_thinking_level(cls, value: str) -> str:
+        if isinstance(value, str):
+            return value.strip().upper()
         return value
 
     @property

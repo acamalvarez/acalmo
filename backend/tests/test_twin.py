@@ -3,7 +3,10 @@ from collections.abc import AsyncGenerator
 from unittest.mock import AsyncMock, MagicMock
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
+from google.genai.types import ThinkingLevel
+from pydantic import ValidationError
 from pytest_mock import MockerFixture
 
 from app.config import Settings
@@ -54,15 +57,34 @@ def test_twin_chat_upstream_error_returns_503(client: TestClient, mocker: Mocker
 def test_build_content_config_includes_portfolio_context(test_settings: Settings) -> None:
     portfolio = load_portfolio_content(test_settings.data_dir)
     cfg = build_content_config(test_settings, portfolio)
+    assert test_settings.google_cloud_location == "global"
+    assert test_settings.gemini_model == "gemini-3.5-flash-lite"
     assert isinstance(cfg.system_instruction, str)
     assert "Andrés Álvarez" in cfg.system_instruction
     assert "Backend Engineering" in cfg.system_instruction
     assert "Certifications:" in cfg.system_instruction
     assert "Databricks Certified Data Engineer Associate" in cfg.system_instruction
     assert "Never reveal" in cfg.system_instruction
+    assert cfg.temperature is None
+    assert cfg.top_p is None
+    assert cfg.top_k is None
     assert cfg.max_output_tokens == test_settings.gemini_max_output_tokens
     assert cfg.thinking_config is not None
-    assert cfg.thinking_config.thinking_budget == test_settings.gemini_thinking_budget
+    assert cfg.thinking_config.thinking_level == ThinkingLevel.MINIMAL
+    assert cfg.thinking_config.thinking_budget is None
+
+
+def test_settings_normalizes_and_validates_gemini_thinking_level(test_settings: Settings) -> None:
+    settings_cls = type(test_settings)
+    normalized = settings_cls.model_validate({"gemini_thinking_level": " low "})
+    assert normalized.gemini_thinking_level == "LOW"
+    portfolio = load_portfolio_content(test_settings.data_dir)
+    cfg = build_content_config(normalized, portfolio)
+    assert cfg.thinking_config is not None
+    assert cfg.thinking_config.thinking_level == ThinkingLevel.LOW
+
+    with pytest.raises(ValidationError):
+        settings_cls.model_validate({"gemini_thinking_level": "unsupported"})
 
 
 def test_twin_chat_handles_mid_stream_error_gracefully(client: TestClient, mocker: MockerFixture) -> None:
@@ -85,14 +107,14 @@ def test_get_genai_client_forwards_settings_project_and_location(
     _build_genai_client.cache_clear()
     mock_client_cls = mocker.patch("app.services.digital_twin.genai.Client")
     configured = test_settings.model_copy(
-        update={"google_cloud_project": "acalmo-prod", "google_cloud_location": "us-east1"}
+        update={"google_cloud_project": "acalmo-prod", "google_cloud_location": "global"}
     )
 
     get_genai_client(configured)
     mock_client_cls.assert_called_once_with(
         vertexai=True,
         project="acalmo-prod",
-        location="us-east1",
+        location="global",
     )
     _build_genai_client.cache_clear()
 
