@@ -19,4 +19,5 @@ repos:
           - pydantic-settings
           - pytest
           - pytest-mock
+          - resend[async]
           - types-PyYAML

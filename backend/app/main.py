@@ -168,7 +168,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         if not hasattr(application.state, "portfolio_content"):
             application.state.portfolio_content = load_portfolio_content(app_settings.data_dir)
-        async with httpx.AsyncClient() as http_client:
+        async with httpx.AsyncClient(timeout=10.0) as http_client:
             application.state.http_client = http_client
             try:
                 yield

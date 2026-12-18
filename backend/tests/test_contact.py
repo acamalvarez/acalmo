@@ -11,7 +11,8 @@ from starlette.requests import Request
 from app.config import Settings
 from app.core.rate_limit import get_client_ip, limiter
 from app.main import create_app
-from app.services.email import EmailDeliveryError
+from app.schemas.contact import ContactRequest
+from app.services.email import EmailDeliveryError, send_contact_email
 
 VALID_CONTACT = {
     "name": "Jane Doe",
@@ -107,19 +108,129 @@ def test_contact_recaptcha_valid_action_and_score_succeeds(test_settings: Settin
 
 def test_contact_resend_delivery_sends_reply_to(test_settings: Settings, mocker: MockerFixture) -> None:
     resend_settings = test_settings.model_copy(update={"resend_api_key": "re_test_123"})
-    mock_resp = MagicMock()
-    mock_resp.raise_for_status.return_value = None
-    mock_post = mocker.patch.object(httpx.AsyncClient, "post", new_callable=AsyncMock, return_value=mock_resp)
+    mock_resp = httpx.Response(
+        200,
+        json={"id": "email_123"},
+        headers={"content-type": "application/json"},
+    )
+    mock_request = mocker.patch.object(httpx.AsyncClient, "request", new_callable=AsyncMock, return_value=mock_resp)
 
     limiter.reset()
     with TestClient(create_app(resend_settings)) as resend_client:
         response = resend_client.post("/api/v1/contact", json=VALID_CONTACT)
 
     assert response.status_code == 200
-    mock_post.assert_awaited_once()
-    sent_json = mock_post.call_args.kwargs["json"]
-    assert sent_json["reply_to"] == "jane@example.com"
+    mock_request.assert_awaited_once()
+    call_kwargs = mock_request.call_args.kwargs
+    assert call_kwargs["method"] == "post"
+    assert call_kwargs["url"] == "https://api.resend.com/emails"
+    assert call_kwargs["headers"]["Authorization"] == "Bearer re_test_123"
+    assert call_kwargs["headers"]["User-Agent"].startswith("resend-python:")
+    assert call_kwargs["headers"]["Accept"] == "application/json"
+
+    sent_json = call_kwargs["json"]
+    assert sent_json["from"] == "Acalmo Portfolio <noreply@acalmo.me>"
     assert sent_json["to"] == ["hi@acalmo.me"]
+    assert sent_json["reply_to"] == "jane@example.com"
+    assert sent_json["subject"] == "[acalmo.me] Project Inquiry"
+    assert sent_json["text"] == "From: Jane Doe <jane@example.com>\n\nHello Andrés, let's collaborate!"
+    assert "<strong>From:</strong> Jane Doe &lt;jane@example.com&gt;" in sent_json["html"]
+    assert "Hello Andrés, let&#x27;s collaborate!" in sent_json["html"]
+
+
+async def test_send_contact_email_escapes_html_and_sets_json_content_type(test_settings: Settings) -> None:
+    captured_requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured_requests.append(request)
+        return httpx.Response(200, json={"id": "email_456"}, headers={"content-type": "application/json"})
+
+    resend_settings = test_settings.model_copy(
+        update={
+            "resend_api_key": "re_live_mock",
+            "contact_from_email": "onboarding@resend.dev",
+            "contact_to_email": "dev@acalmo.me",
+        }
+    )
+    payload = ContactRequest(
+        name='Jane <script>alert("x")</script>',
+        email="jane@example.com",
+        subject="Hi <b>there</b>",
+        message="Line 1\n<img src=x onerror=alert(1)>\r\nLine 3",
+    )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        await send_contact_email(payload, resend_settings, http_client=client)
+
+    assert len(captured_requests) == 1
+    req = captured_requests[0]
+    assert req.method == "POST"
+    assert str(req.url) == "https://api.resend.com/emails"
+    assert req.headers["authorization"] == "Bearer re_live_mock"
+    assert req.headers["content-type"].startswith("application/json")
+    assert req.headers["user-agent"].startswith("resend-python:")
+
+    body = json.loads(req.content)
+    assert body["from"] == "onboarding@resend.dev"
+    assert body["to"] == ["dev@acalmo.me"]
+    assert "<script>" not in body["html"]
+    assert "<img" not in body["html"]
+    assert "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;" in body["html"]
+    assert "Line 1<br>&lt;img src=x onerror=alert(1)&gt;<br>Line 3" in body["html"]
+
+
+def test_contact_resend_api_error_logs_details_and_returns_503(
+    test_settings: Settings,
+    mocker: MockerFixture,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    resend_settings = test_settings.model_copy(update={"resend_api_key": "re_test_123"})
+    error_resp = httpx.Response(
+        403,
+        json={
+            "statusCode": 403,
+            "name": "validation_error",
+            "message": "The acalmo.me domain is not verified. Please, add and verify your domain.",
+        },
+        headers={"content-type": "application/json"},
+    )
+    mocker.patch.object(httpx.AsyncClient, "request", new_callable=AsyncMock, return_value=error_resp)
+
+    limiter.reset()
+    with caplog.at_level(logging.ERROR, logger="app.services.email"):
+        with TestClient(create_app(resend_settings)) as resend_client:
+            response = resend_client.post("/api/v1/contact", json=VALID_CONTACT)
+
+    assert response.status_code == 503
+    assert "not verified" not in response.json()["detail"]
+    structured_records = [getattr(record, "structured", {}) for record in caplog.records]
+    assert any(
+        entry.get("event") == "contact_email_failed"
+        and entry.get("status_code") == 403
+        and entry.get("error_type") == "validation_error"
+        and "not verified" in str(entry.get("error_message", ""))
+        for entry in structured_records
+    )
+    limiter.reset()
+
+
+def test_contact_missing_sender_or_recipient_returns_503(test_settings: Settings, mocker: MockerFixture) -> None:
+    bad_settings = test_settings.model_copy(
+        update={
+            "resend_api_key": "re_test_123",
+            "contact_from_email": "   ",
+            "contact_to_email": "",
+        }
+    )
+    mock_send = mocker.patch("resend.Emails.send_async", new_callable=AsyncMock)
+
+    limiter.reset()
+    with TestClient(create_app(bad_settings)) as bad_client:
+        response = bad_client.post("/api/v1/contact", json=VALID_CONTACT)
+
+    assert response.status_code == 503
+    mock_send.assert_not_awaited()
+    limiter.reset()
 
 
 def test_contact_upstream_email_failure_returns_503(client: TestClient, mocker: MockerFixture) -> None:
@@ -338,13 +449,16 @@ def test_contact_recaptcha_production_enforces_hostname(test_settings: Settings,
         "action": "contact",
         "hostname": "acalmo.me",
     }
-    resend_resp = MagicMock()
-    resend_resp.raise_for_status.return_value = None
     mocker.patch.object(
         httpx.AsyncClient,
         "post",
         new_callable=AsyncMock,
-        side_effect=[bad_host_resp, good_host_resp, resend_resp],
+        side_effect=[bad_host_resp, good_host_resp],
+    )
+    mock_resend = mocker.patch(
+        "resend.Emails.send_async",
+        new_callable=AsyncMock,
+        return_value={"id": "email_prod_123"},
     )
 
     limiter.reset()
@@ -353,6 +467,7 @@ def test_contact_recaptcha_production_enforces_hostname(test_settings: Settings,
         accepted = prod_client.post("/api/v1/contact", json=VALID_CONTACT)
     assert rejected.status_code == 400
     assert accepted.status_code == 200
+    mock_resend.assert_awaited_once()
     limiter.reset()
 
 
