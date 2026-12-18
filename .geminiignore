@@ -1,0 +1,34 @@
+# Gemini CLI ignore file
+# Prevents unnecessary context usage by ignoring these paths
+
+.venv/
+__pycache__/
+*.py[cod]
+.git/
+.idea/
+.vscode/
+
+# Build artifacts & dependencies
+dist/
+build/
+**/node_modules/
+*.egg-info/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Secrets & local environment files
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# Temporary & cache files
+.tmp/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/

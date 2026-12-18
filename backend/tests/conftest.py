@@ -1,0 +1,41 @@
+from collections.abc import Generator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.core.rate_limit import limiter
+from app.main import create_app
+
+
+@pytest.fixture
+def test_settings(tmp_path: Path) -> Settings:
+    dist_dir = tmp_path / "dist"
+    dist_dir.mkdir()
+    (dist_dir / "index.html").write_text("<!doctype html><html><body>acalmo</body></html>", encoding="utf-8")
+    (dist_dir / "favicon.ico").write_bytes(b"ico")
+    img_dir = dist_dir / "img"
+    img_dir.mkdir()
+    (img_dir / "perfil.webp").write_bytes(b"webp")
+    assets = dist_dir / "assets"
+    assets.mkdir()
+    (assets / "app.js").write_text("console.log('ok');", encoding="utf-8")
+
+    return Settings(
+        environment="test",
+        site_url="https://acalmo.me",
+        resend_api_key="",
+        recaptcha_enabled=False,
+        frontend_dist_dir=dist_dir,
+        rate_limit_enabled=True,
+    )
+
+
+@pytest.fixture
+def client(test_settings: Settings) -> Generator[TestClient]:
+    limiter.reset()
+    application = create_app(test_settings)
+    with TestClient(application) as test_client:
+        yield test_client
+    limiter.reset()

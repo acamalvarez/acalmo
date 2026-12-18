@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Self-hosted variable Latin subsets (zero external Google Fonts round-trips) */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Skip off-screen layout & paint work for below-the-fold sections */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+/* Lightweight ambient hero glow without expensive blur-3xl GPU repaint */
+.hero-glow {
+  background: radial-gradient(
+    ellipse 55% 60% at 50% 0%,
+    rgba(20, 184, 166, 0.16),
+    rgba(16, 185, 129, 0.08) 45%,
+    transparent 75%
+  );
+}
+
+.dark .hero-glow {
+  background: radial-gradient(
+    ellipse 55% 60% at 50% 0%,
+    rgba(20, 184, 166, 0.13),
+    rgba(6, 182, 212, 0.06) 45%,
+    transparent 75%
+  );
+}
+
+/* Markdown styles inside Digital Twin messages */
+.twin-markdown p + p {
+  margin-top: 0.5rem;
+}
+
+.twin-markdown ul,
+.twin-markdown ol {
+  margin-top: 0.375rem;
+  padding-left: 1.25rem;
+}
+
+.twin-markdown ul {
+  list-style-type: disc;
+}
+
+.twin-markdown ol {
+  list-style-type: decimal;
+}
+
+.twin-markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
+.dark .twin-markdown code {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.twin-markdown a {
+  color: #0d9488;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dark .twin-markdown a {
+  color: #2dd4bf;
+}
+
+.twin-markdown pre {
+  margin-top: 0.5rem;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  background-color: rgba(15, 23, 42, 0.06);
+}
+
+.dark .twin-markdown pre {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.twin-markdown pre code {
+  padding: 0;
+  background-color: transparent;
+}
+
+.twin-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.twin-markdown th,
+.twin-markdown td {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}

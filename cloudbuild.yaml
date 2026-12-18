@@ -1,0 +1,98 @@
+steps:
+# 1. Run backend quality gates (lint, format, strict mypy, pytest)
+- name: 'ghcr.io/astral-sh/uv:python3.13-bookworm-slim'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      set -e
+      uv sync --frozen
+      uv run ruff check backend
+      uv run ruff format --check backend
+      uv run mypy backend
+      uv run pytest
+  id: 'test-backend'
+  waitFor: ['-']
+
+# 2. Run frontend quality gates (TypeScript typecheck + Vitest)
+- name: 'node:22-slim'
+  dir: 'frontend'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      set -e
+      npm ci
+      npm run typecheck
+      npm test
+  id: 'test-frontend'
+  waitFor: ['-']
+
+# 3. Pull the latest image to use as a cache source
+- name: 'gcr.io/cloud-builders/docker'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      docker pull ${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:latest || exit 0
+  id: 'pull-cache'
+  waitFor: ['-']
+
+# 4. Build the unified FastAPI + React image with caching and dual tags
+- name: 'gcr.io/cloud-builders/docker'
+  args: [
+    'build',
+    '-t', '${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA',
+    '-t', '${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:latest',
+    '--cache-from', '${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:latest',
+    '.'
+  ]
+  env:
+  - 'DOCKER_BUILDKIT=1'
+  id: 'build-image'
+  waitFor: ['pull-cache', 'test-backend', 'test-frontend']
+
+# 5. Push both tags to Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', '--all-tags', '${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}']
+  id: 'push-image'
+  waitFor: ['build-image']
+
+# 6. Deploy single unified container to Cloud Run
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      set -e
+      gcloud run deploy ${_SERVICE_NAME} \
+        --image ${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA \
+        --region ${_SERVICE_REGION} \
+        --service-account ${_SERVICE_ACCOUNT} \
+        --allow-unauthenticated \
+        ${_COMMON_FLAGS}
+  id: 'deploy'
+  waitFor: ['push-image']
+
+images:
+- '${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:$COMMIT_SHA'
+- '${_SERVICE_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPOSITORY}/${_IMAGE}:latest'
+
+substitutions:
+  _SERVICE_NAME: 'acalmo-web-service'
+  _SERVICE_REGION: 'us-central1'
+  _REPOSITORY: 'acalmo-web'
+  _IMAGE: 'acalmo-web'
+  _SERVICE_ACCOUNT: 'acalmo-web-sa@${PROJECT_ID}.iam.gserviceaccount.com'
+  # Note: Do not store confidential secrets inside twin-instructions-secret; LLM system prompts
+  # are not a security boundary against prompt injection.
+  _COMMON_FLAGS: >-
+    --max-instances=5
+    --concurrency=40
+    --timeout=60
+    --set-env-vars=ENVIRONMENT=production,SITE_URL=https://acalmo.me,RECAPTCHA_ENABLED=true,RECAPTCHA_REQUIRED_SCORE=0.5,CONTACT_FROM_EMAIL=noreply@acalmo.me,CONTACT_TO_EMAIL=hi@acalmo.me,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${_SERVICE_REGION},GEMINI_MODEL=gemini-2.5-flash,GEMINI_MAX_OUTPUT_TOKENS=1024,GEMINI_THINKING_BUDGET=0
+    --set-secrets=RESEND_API_KEY=resend-api-key:latest,RECAPTCHA_SITE_KEY=recaptcha-public-key:latest,RECAPTCHA_SECRET_KEY=recaptcha-private-key:latest,TWIN_INSTRUCTIONS=twin-instructions-secret:latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamic_substitutions: true

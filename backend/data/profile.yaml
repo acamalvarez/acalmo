@@ -1,0 +1,48 @@
+# Edit your personal profile, links, stats, and Credly badges here.
+name: "Andrés Álvarez"
+short_name: "Andrés Álvarez M"
+brand: "acalmo"
+role: "Python & Cloud Software Engineer"
+tagline: "Building resilient Python backends, data pipelines, and AI-powered systems on Google Cloud."
+bio: >-
+  Python developer with strong experience building production web applications with Django and FastAPI,
+  data science tooling, and cloud-native architectures on Google Cloud Platform.
+location: "Medellín, Colombia"
+email: "hi@acalmo.me"
+phone: ""
+resume_url: "/pdf/resume-acam.pdf"
+about_image_url: "/img/about.webp"
+avatar_url: "/img/perfil.webp"
+
+stats:
+  - value: "5+"
+    label: "Years experience"
+  - value: "2"
+    label: "Google Cloud certifications"
+  - value: "20+"
+    label: "Completed courses"
+
+socials:
+  - name: "LinkedIn"
+    url: "https://www.linkedin.com/in/acamalvarez/"
+    icon: "linkedin"
+  - name: "GitHub"
+    url: "https://github.com/acamalvarez/"
+    icon: "github"
+  - name: "X"
+    url: "https://x.com/acamalvarez"
+    icon: "twitter"
+
+certifications:
+  - name: "Professional Machine Learning Engineer Certification"
+    issuer: "Google Cloud"
+    badge_id: "8993c0d4-6412-4598-88bf-023bb6162615"
+    url: "https://www.credly.com/badges/8993c0d4-6412-4598-88bf-023bb6162615"
+  - name: "Associate Cloud Engineer Certification"
+    issuer: "Google Cloud"
+    badge_id: "46f88fc0-7fe7-45b8-9904-c5bdf31c9a7f"
+    url: "https://www.credly.com/badges/46f88fc0-7fe7-45b8-9904-c5bdf31c9a7f"
+  - name: "Databricks Certified Data Engineer Associate"
+    issuer: "Databricks"
+    badge_id: "f24b594b-9d2e-43d8-a05b-72b58a5ac266"
+    url: "https://www.credential.net/f24b594b-9d2e-43d8-a05b-72b58a5ac266"

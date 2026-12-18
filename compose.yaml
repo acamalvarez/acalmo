@@ -1,0 +1,35 @@
+services:
+  backend:
+    image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+    working_dir: /app
+    command: >
+      sh -c "uv sync --frozen && uv run uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000 --reload"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - backend_venv:/app/.venv
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PYTHONPATH: /app/backend
+      TRUSTED_PROXY_COUNT: "0"
+
+  frontend:
+    image: node:22-slim
+    working_dir: /frontend
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/frontend
+      - frontend_node_modules:/frontend/node_modules
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:8000
+    depends_on:
+      - backend
+
+volumes:
+  backend_venv:
+  frontend_node_modules:

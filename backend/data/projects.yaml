@@ -1,0 +1,39 @@
+# Replace placeholder descriptions, URLs, and tags with your real project details.
+- id: "lunarlab"
+  title: "LunarLab"
+  description: "Full-stack web application showcasing modern Python backend design and clean responsive UI."
+  url: "https://github.com/acamalvarez/"
+  repo_url: "https://github.com/acamalvarez/"
+  image: "/img/lunarlab.webp"
+  tags:
+    - "Python"
+    - "Django"
+    - "Google Cloud"
+  featured: true
+  active: true
+
+- id: "salary-calculator"
+  title: "Salary Calculator"
+  description: "Interactive compensation and tax estimation calculator designed for clarity and quick comparisons."
+  url: "https://github.com/acamalvarez/"
+  repo_url: "https://github.com/acamalvarez/"
+  image: "/img/salary_calculator.webp"
+  tags:
+    - "Python"
+    - "FastAPI"
+    - "Analytics"
+  featured: true
+  active: true
+
+- id: "dj4e-project"
+  title: "DJ4E Web Platform"
+  description: "Feature-rich web platform implementing authentication, CRUD workflows, search, and deployment automation."
+  url: "https://github.com/acamalvarez/"
+  repo_url: "https://github.com/acamalvarez/"
+  image: "/img/dj4e_project.webp"
+  tags:
+    - "Django"
+    - "PostgreSQL"
+    - "Docker"
+  featured: true
+  active: true

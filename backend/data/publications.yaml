@@ -1,0 +1,21 @@
+# Replace placeholder entries with your actual scientific publications and links.
+- id: "pub-1"
+  title: "Activity of an iron Colombian natural zeolite as potential geo-catalyst for NH3-SCR of NOx"
+  venue: "Catalysis Today"
+  year: 2019
+  url: "https://doi.org/10.1016/j.cattod.2018.01.025"
+  featured: true
+
+- id: "pub-2"
+  title: "Kinetics of the thermal degradation of phenolic compounds from achiote leaves (Bixa orellana L.) and its effect on the antioxidant activity"
+  venue: "Food Sci. Technol (Campinas)"
+  year: 2022
+  url: "https://doi.org/10.1590/fst.30920"
+  featured: true
+
+- id: "pub-3"
+  title: "Modelling of the kinetics of red tilapia (Oreochromis spp.) viscera enzymatic hydrolysis using mathematical and neural network models"
+  venue: "International Food Research Journal"
+  year: 2022
+  url: "https://doi.org/10.47836/ifrj.29.6.16"
+  featured: true

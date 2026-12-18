@@ -1,0 +1,22 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.5
+    hooks:
+      - id: ruff-check
+        args: [ --fix ]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.19.1
+    hooks:
+      - id: mypy
+        pass_filenames: false
+        args: [ "backend" ]
+        additional_dependencies:
+          - email-validator
+          - fastapi
+          - google-genai
+          - httpx
+          - pydantic-settings
+          - pytest
+          - pytest-mock
+          - types-PyYAML

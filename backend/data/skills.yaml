@@ -1,0 +1,32 @@
+# Edit your skill groups, start dates (years are calculated automatically), and subskills.
+- id: "backend"
+  name: "Backend Engineering"
+  start_date: "2020-01-01"
+  end_date: null
+  subskills:
+    - "Python"
+    - "FastAPI"
+    - "Django"
+    - "REST APIs & AsyncIO"
+    - "PostgreSQL"
+
+- id: "cloud-devops"
+  name: "Cloud & DevOps"
+  start_date: "2021-06-01"
+  end_date: null
+  subskills:
+    - "Google Cloud Platform"
+    - "Cloud Run & Cloud Build"
+    - "Docker & Containers"
+    - "CI/CD Pipelines"
+    - "Linux & Git"
+
+- id: "data-ai"
+  name: "Data Science & AI"
+  start_date: "2020-06-01"
+  end_date: null
+  subskills:
+    - "Vertex AI & Google GenAI"
+    - "Pandas & NumPy"
+    - "Scikit-learn"
+    - "SQL & Data Modeling"
