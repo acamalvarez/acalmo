@@ -1,8 +1,7 @@
-# Edit your personal profile, links, stats, and Credly badges here.
 name: "Andrés Álvarez"
 short_name: "Andrés Álvarez M"
 brand: "acalmo"
-role: "Python & Cloud Software Engineer"
+role: "Python Developer"
 tagline: "Building resilient Python backends, data pipelines, and AI-powered systems on Google Cloud."
 bio: >-
   Python developer with strong experience building production web applications with Django and FastAPI,
@@ -19,8 +18,8 @@ stats:
     label: "Years experience"
   - value: "2"
     label: "Google Cloud certifications"
-  - value: "20+"
-    label: "Completed courses"
+  - value: "1"
+    label: "Databricks certification"
 
 socials:
   - name: "LinkedIn"
