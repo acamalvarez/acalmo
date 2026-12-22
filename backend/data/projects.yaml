@@ -1,4 +1,3 @@
-# Replace placeholder descriptions, URLs, and tags with your real project details.
 - id: "lunarlab"
   title: "LunarLab"
   description: "Full-stack web application showcasing modern Python backend design and clean responsive UI."
@@ -7,8 +6,8 @@
   image: "/img/lunarlab.webp"
   tags:
     - "Python"
-    - "Django"
-    - "Google Cloud"
+    - "Dash"
+    - "Heroku"
   featured: true
   active: true
 
@@ -19,9 +18,9 @@
   repo_url: "https://github.com/acamalvarez/"
   image: "/img/salary_calculator.webp"
   tags:
-    - "Python"
-    - "FastAPI"
-    - "Analytics"
+    - "Javascript"
+    - "HTML"
+    - "CSS"
   featured: true
   active: true
 
