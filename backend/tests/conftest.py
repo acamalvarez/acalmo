@@ -22,7 +22,7 @@ def test_settings(tmp_path: Path) -> Settings:
     (dist_dir / "favicon.ico").write_bytes(b"ico")
     img_dir = dist_dir / "img"
     img_dir.mkdir()
-    (img_dir / "perfil.webp").write_bytes(b"webp")
+    (img_dir / "about.webp").write_bytes(b"webp")
     pdf_dir = dist_dir / "pdf"
     pdf_dir.mkdir()
     (pdf_dir / "resume-acam.pdf").write_bytes(b"%PDF-1.5")

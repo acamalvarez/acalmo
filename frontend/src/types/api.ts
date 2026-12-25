@@ -16,6 +16,11 @@ export interface Certification {
   url: string;
 }
 
+export interface FocusArea {
+  title: string;
+  description: string;
+}
+
 export interface Profile {
   name: string;
   short_name: string;
@@ -23,11 +28,13 @@ export interface Profile {
   role: string;
   tagline: string;
   bio: string;
+  about_paragraphs?: string[];
+  focus_areas?: FocusArea[];
   location: string;
   email: string;
   phone: string;
   resume_url: string;
-  about_image_url: string;
+  about_image_url?: string;
   about_image_alt?: string;
   avatar_url: string;
   avatar_alt?: string;

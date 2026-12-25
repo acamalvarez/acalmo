@@ -43,8 +43,34 @@ interface ImageWidthVariant {
 }
 
 interface ImageVariantEntry {
+  baseWidth?: number;
   avif?: string;
   widths: ImageWidthVariant[];
+}
+
+function readWebpWidth(filePath: string): number | undefined {
+  try {
+    const buf = fs.readFileSync(filePath);
+    if (buf.length < 30 || buf.subarray(0, 4).toString("ascii") !== "RIFF" || buf.subarray(8, 12).toString("ascii") !== "WEBP") {
+      return undefined;
+    }
+    const chunk = buf.subarray(12, 16).toString("ascii");
+    if (chunk === "VP8X") {
+      return 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+    }
+    if (chunk === "VP8L") {
+      const bits = buf.readUInt32LE(21);
+      return (bits & 0x3fff) + 1;
+    }
+    if (chunk === "VP8 ") {
+      if (buf[23] === 0x9d && buf[24] === 0x01 && buf[25] === 0x2a) {
+        return buf.readUInt16LE(26) & 0x3fff;
+      }
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
 }
 
 function scanImageVariants(imgDir: string): Record<string, ImageVariantEntry> {
@@ -69,6 +95,7 @@ function scanImageVariants(imgDir: string): Record<string, ImageVariantEntry> {
 
     const avifName = `${stem}.avif`;
     const entry: ImageVariantEntry = {
+      baseWidth: readWebpWidth(path.join(imgDir, file)),
       avif: files.has(avifName) ? `/img/${avifName}` : undefined,
       widths: Array.from(widthMap.values()).sort((a, b) => a.width - b.width),
     };

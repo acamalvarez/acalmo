@@ -88,6 +88,8 @@ def test_llms_txt_exposes_structured_markdown_summary(client: TestClient) -> Non
     assert response.headers["content-type"].startswith("text/plain")
     assert response.headers["cache-control"] == "public, max-age=3600"
     assert "# Andrés Álvarez (acalmo)" in response.text
+    assert "## About" in response.text
+    assert "Backend & API Architecture" in response.text
     assert "https://acalmo.me/projects/salary-calculator" in response.text
     assert "https://salario.acalmo.me/" in response.text
     assert "https://github.com/acamalvarez/lunarlab" in response.text
@@ -112,6 +114,10 @@ def test_portfolio_endpoint_returns_typed_data_and_cache_headers(client: TestCli
     data = response.json()
 
     assert data["profile"]["name"] == "Andrés Álvarez"
+    assert data["profile"]["avatar_url"] == "/img/about.webp"
+    assert data["profile"]["about_image_url"] == ""
+    assert len(data["profile"]["about_paragraphs"]) >= 2
+    assert len(data["profile"]["focus_areas"]) == 3
     assert len(data["projects"]) == 2
     project_ids = [p["id"] for p in data["projects"]]
     assert "dj4e-project" not in project_ids
@@ -155,7 +161,7 @@ def test_spa_fallback_bootstraps_portfolio_and_sets_cache_headers(client: TestCl
     assert asset.status_code == 200
     assert "immutable" in asset.headers["cache-control"]
 
-    img = client.get("/img/perfil.webp")
+    img = client.get("/img/about.webp")
     assert img.status_code == 200
     assert "max-age=604800" in img.headers["cache-control"]
     assert "stale-while-revalidate=2592000" in img.headers["cache-control"]
@@ -206,6 +212,7 @@ def test_production_host_canonicalization_pdf_noindex_and_json_ld(test_settings:
         types = {node["@type"] for node in graph}
         assert {"WebSite", "ProfilePage", "Person", "ItemList", "ScholarlyArticle"}.issubset(types)
         person = next(node for node in graph if node["@type"] == "Person")
+        assert person["image"] == "https://acalmo.me/img/about.webp"
         assert person["worksFor"]["name"] == "Globant"
         assert len(person["alumniOf"]) >= 1
         assert len(person["hasCredential"]) == 3
@@ -328,6 +335,34 @@ def test_schema_rejects_non_http_urls() -> None:
             about_image_url="/img/a.webp",
             avatar_url="/img/b.webp",
         )
+    with pytest.raises(ValidationError):
+        Profile(
+            name="A",
+            short_name="A",
+            brand="a",
+            role="Dev",
+            tagline="tag",
+            bio="bio",
+            location="CO",
+            email="a@example.com",
+            resume_url="/pdf/cv.pdf",
+            about_image_url="//evil.example/a.webp",
+            avatar_url="/img/b.webp",
+        )
+    empty_about_profile = Profile(
+        name="A",
+        short_name="A",
+        brand="a",
+        role="Dev",
+        tagline="tag",
+        bio="bio",
+        location="CO",
+        email="a@example.com",
+        resume_url="/pdf/cv.pdf",
+        about_image_url="",
+        avatar_url="/img/about.webp",
+    )
+    assert empty_about_profile.about_image_url == ""
 
 
 def test_json_formatter_preserves_reserved_log_fields() -> None:

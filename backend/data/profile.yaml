@@ -6,14 +6,39 @@ tagline: "Building resilient Python backends, data pipelines, and AI-powered sys
 bio: >-
   Python developer with strong experience building production web applications with Django and FastAPI,
   data science tooling, and cloud-native architectures on Google Cloud Platform.
+about_paragraphs:
+  - >-
+    Python developer with strong experience building production web applications with Django and FastAPI,
+    data science tooling, and cloud-native architectures on Google Cloud Platform.
+  - >-
+    Before focusing full-time on software engineering, I earned a Ph.D. in Chemical Engineering at
+    Universidad de Antioquia, an M.Sc. in Materials Engineering at UNIFEI in Brazil, and completed an
+    international research stay at TU Freiberg in Germany — publishing peer-reviewed work on kinetics,
+    catalysis, and mathematical and neural network modeling.
+  - >-
+    Today I bring that analytical rigor to building Python microservices, cloud infrastructure, and
+    Vertex AI / GenAI workflows at Globant, backed by Google Cloud and Databricks certifications.
+focus_areas:
+  - title: "Backend & API Architecture"
+    description: >-
+      Production Python microservices and web applications with FastAPI, Django, AsyncIO,
+      PostgreSQL, and clean domain modeling.
+  - title: "Google Cloud & AI Systems"
+    description: >-
+      Containerized Cloud Run deployments, Cloud Build CI/CD pipelines, and Vertex AI / Google
+      GenAI applications.
+  - title: "Data & Scientific Modeling"
+    description: >-
+      Ph.D.-level analytical rigor applied to data pipelines, scikit-learn, Pandas/NumPy,
+      and mathematical modeling.
 location: "Medellín, Colombia"
 email: "hi@acalmo.me"
 phone: ""
 resume_url: "/pdf/resume-acam.pdf"
-about_image_url: "/img/about.webp"
-about_image_alt: "Andrés Álvarez, Python developer and Chemical Engineering Ph.D. in Medellín, Colombia"
-avatar_url: "/img/perfil.webp"
-avatar_alt: "Portrait of Andrés Álvarez, Python and Google Cloud Software Engineer"
+about_image_url: ""
+about_image_alt: ""
+avatar_url: "/img/about.webp"
+avatar_alt: "Andrés Álvarez in Medellín, Colombia — Python, Cloud & AI Engineer"
 
 stats:
   - value: "5+"

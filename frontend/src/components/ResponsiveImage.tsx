@@ -42,29 +42,35 @@ export function ResponsiveImage({
     return img;
   }
 
-  const avifCandidates = [
-    ...entry.widths.filter((v) => v.avif).map((v) => `${v.avif} ${v.width}w`),
-    ...(entry.avif ? [`${entry.avif} ${width}w`] : []),
-  ];
-  const webpCandidates = [
-    ...entry.widths.filter((v) => v.webp).map((v) => `${v.webp} ${v.width}w`),
-    `${src} ${width}w`,
-  ];
-
-  const hasResponsiveAvif = avifCandidates.length > 0;
+  const fullWidth = entry.baseWidth ?? width;
+  const hasResponsiveAvifWidths = entry.widths.some((v) => v.avif);
+  const avifCandidates = hasResponsiveAvifWidths
+    ? [
+        ...entry.widths.filter((v) => v.avif).map((v) => `${v.avif} ${v.width}w`),
+        ...(entry.avif ? [`${entry.avif} ${fullWidth}w`] : []),
+      ]
+    : [];
   const hasResponsiveWebp = entry.widths.some((v) => v.webp);
+  const webpCandidates = hasResponsiveWebp
+    ? [
+        ...entry.widths.filter((v) => v.webp).map((v) => `${v.webp} ${v.width}w`),
+        `${src} ${fullWidth}w`,
+      ]
+    : [];
 
-  if (!hasResponsiveAvif && !hasResponsiveWebp) {
+  const hasAvifSource = hasResponsiveAvifWidths || Boolean(entry.avif);
+
+  if (!hasAvifSource && !hasResponsiveWebp) {
     return img;
   }
 
   return (
     <picture>
-      {hasResponsiveAvif && (
+      {hasAvifSource && (
         <source
           type="image/avif"
-          srcSet={entry.widths.length > 0 ? avifCandidates.join(", ") : entry.avif}
-          sizes={entry.widths.length > 0 ? sizes : undefined}
+          srcSet={hasResponsiveAvifWidths ? avifCandidates.join(", ") : entry.avif}
+          sizes={hasResponsiveAvifWidths ? sizes : undefined}
         />
       )}
       {hasResponsiveWebp && (

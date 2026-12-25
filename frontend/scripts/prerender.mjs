@@ -91,6 +91,9 @@ function loadPortfolioData() {
   return {
     profile: {
       phone: "",
+      about_paragraphs: [],
+      focus_areas: [],
+      about_image_url: "",
       about_image_alt: "",
       avatar_alt: "",
       stats: [],

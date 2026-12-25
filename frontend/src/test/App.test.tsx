@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { About } from "../components/About";
 import { ChatbotWidget } from "../components/ChatbotWidget";
 import { ContactForm } from "../components/ContactForm";
 import { ErrorBoundary } from "../components/ErrorBoundary";
@@ -21,12 +22,26 @@ const MOCK_PROFILE: Profile = {
   role: "Python Engineer",
   tagline: "Building resilient Python systems.",
   bio: "Experienced backend engineer.",
+  about_paragraphs: [
+    "Experienced backend engineer.",
+    "Ph.D. in Chemical Engineering transitioning analytical rigor to cloud and AI systems.",
+  ],
+  focus_areas: [
+    {
+      title: "Backend & API Architecture",
+      description: "Production Python microservices with FastAPI and Django.",
+    },
+    {
+      title: "Google Cloud & AI Systems",
+      description: "Cloud Run deployments and Vertex AI workflows.",
+    },
+  ],
   location: "Medellín, Colombia",
   email: "hi@acalmo.me",
   phone: "",
   resume_url: "/pdf/resume-acam.pdf",
-  about_image_url: "/img/about.webp",
-  avatar_url: "/img/perfil.webp",
+  about_image_url: "",
+  avatar_url: "/img/about.webp",
   stats: [],
   socials: [],
   certifications: [],
@@ -574,13 +589,31 @@ describe("Projects", () => {
     expect(screen.queryByRole("link", { name: /launch live app/i })).toBeNull();
   });
 
+  it("renders About section with narrative paragraphs and focus-area cards without duplicate image, and Hero with single about.webp portrait", () => {
+    const { unmount } = render(<About profile={MOCK_PROFILE} />);
+    expect(
+      screen.getByText(/transitioning analytical rigor to cloud and ai systems/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Backend & API Architecture")).toBeInTheDocument();
+    expect(screen.getByText("Google Cloud & AI Systems")).toBeInTheDocument();
+    expect(document.querySelector("img")).toBeNull();
+    unmount();
+
+    render(<Hero profile={MOCK_PROFILE} onOpenChat={() => {}} />);
+    const avatar = screen.getByRole("img");
+    expect(avatar).toHaveAttribute("src", "/img/about.webp");
+  });
+
   it("prerenders full home and project detail HTML via SSR entry point", () => {
     const ssrData: PortfolioData = { ...MOCK_PORTFOLIO, projects: MOCK_PROJECTS };
 
     const homeHtml = renderSsr(ssrData, "/");
     expect(homeHtml).toContain("<h1");
     expect(homeHtml).toContain("Andrés Álvarez");
+    expect(homeHtml).toContain("Backend &amp; API Architecture");
     expect(homeHtml).toContain("Ph.D. in Chemical Engineering");
+    expect(homeHtml).toContain("/img/about.webp");
+    expect(homeHtml).not.toContain("perfil.webp");
     expect(homeHtml).toContain("/projects/salary-calculator");
 
     const projectHtml = renderSsr(ssrData, "/projects/salary-calculator");
