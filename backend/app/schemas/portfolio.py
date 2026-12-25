@@ -56,6 +56,11 @@ class Certification(BaseModel):
     url: HttpUrlStr
 
 
+class FocusArea(BaseModel):
+    title: str
+    description: str
+
+
 class Profile(BaseModel):
     name: str
     short_name: str
@@ -63,11 +68,13 @@ class Profile(BaseModel):
     role: str
     tagline: str
     bio: str
+    about_paragraphs: list[str] = Field(default_factory=list)
+    focus_areas: list[FocusArea] = Field(default_factory=list)
     location: str
     email: EmailStr
     phone: str = ""
     resume_url: SafeAssetUrlStr
-    about_image_url: SafeAssetUrlStr
+    about_image_url: OptionalSafeAssetUrlStr = ""
     about_image_alt: str = ""
     avatar_url: SafeAssetUrlStr
     avatar_alt: str = ""

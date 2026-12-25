@@ -8,6 +8,7 @@ declare module "virtual:image-variants" {
   }
 
   export interface ImageVariantEntry {
+    baseWidth?: number;
     avif?: string;
     widths: ImageWidthVariant[];
   }

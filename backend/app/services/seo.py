@@ -505,6 +505,16 @@ def render_llms_txt(content: PortfolioContent, settings: Settings) -> str:
         lines.append(f"- [{project.title}]({site}/projects/{project.id}): {project.description}")
     lines.append(f"- [Sitemap]({site}/sitemap.xml): XML sitemap of canonical URLs.")
 
+    extra_about = [p for p in profile.about_paragraphs if p.strip() and p.strip() != profile.bio.strip()]
+    if extra_about:
+        lines.extend(["", "## About"])
+        for paragraph in extra_about:
+            lines.append(paragraph)
+        if profile.focus_areas:
+            lines.append("")
+            for area in profile.focus_areas:
+                lines.append(f"- **{area.title}**: {area.description}")
+
     if content.skills:
         lines.extend(["", "## Skills"])
         for skill in content.skills:
