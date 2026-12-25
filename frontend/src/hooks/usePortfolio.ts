@@ -19,8 +19,10 @@ function readBootstrappedPortfolio(): PortfolioData | null {
   }
 }
 
-export function usePortfolio(): PortfolioState {
-  const [initialData] = useState<PortfolioData | null>(() => readBootstrappedPortfolio());
+export function usePortfolio(overrideData?: PortfolioData): PortfolioState {
+  const [initialData] = useState<PortfolioData | null>(
+    () => overrideData ?? readBootstrappedPortfolio(),
+  );
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<Omit<PortfolioState, "retry">>(() => ({
     data: initialData,

@@ -1,11 +1,12 @@
-# --- Stage 1: Build React + Tailwind Frontend ---
+# --- Stage 1: Build React + Tailwind Frontend (with SSR prerendering) ---
 FROM node:22-slim AS frontend-builder
 
-WORKDIR /frontend
+WORKDIR /workspace/frontend
 
 COPY frontend/package.json frontend/package-lock.json* ./
 RUN npm ci
 
+COPY backend/data /workspace/backend/data
 COPY frontend/ ./
 RUN npm run build
 
@@ -41,7 +42,7 @@ RUN groupadd --system --gid 999 nonroot \
 
 COPY --from=backend-builder --chown=nonroot:nonroot /app/.venv /app/.venv
 COPY --from=backend-builder --chown=nonroot:nonroot /app/backend /app/backend
-COPY --from=frontend-builder --chown=nonroot:nonroot /frontend/dist /app/frontend/dist
+COPY --from=frontend-builder --chown=nonroot:nonroot /workspace/frontend/dist /app/frontend/dist
 
 USER nonroot
 

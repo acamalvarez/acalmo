@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from app.config import Settings, get_settings
 from app.schemas.portfolio import PortfolioResponse, PublicConfig
 from app.services.content import PortfolioContent
+from app.services.seo import if_none_match_matches
 
 router = APIRouter(tags=["Portfolio"])
 
@@ -36,24 +37,6 @@ def serialize_portfolio_payload(content: PortfolioContent, settings: Settings) -
     return payload_bytes, etag
 
 
-def _normalize_etag(tag: str) -> str:
-    stripped = tag.strip()
-    if stripped.startswith(("W/", "w/")):
-        stripped = stripped[2:].strip()
-    return stripped
-
-
-def _if_none_match_matches(header_value: str | None, current_etag: str) -> bool:
-    if not header_value:
-        return False
-    target = _normalize_etag(current_etag)
-    for raw_candidate in header_value.split(","):
-        candidate = raw_candidate.strip()
-        if candidate == "*" or _normalize_etag(candidate) == target:
-            return True
-    return False
-
-
 def get_portfolio_content(request: Request) -> PortfolioContent:
     content: PortfolioContent = request.app.state.portfolio_content
     return content
@@ -78,7 +61,7 @@ async def read_portfolio(
         "Cache-Control": PORTFOLIO_CACHE_CONTROL,
         "ETag": etag,
     }
-    if _if_none_match_matches(request.headers.get("if-none-match"), etag):
+    if if_none_match_matches(request.headers.get("if-none-match"), etag):
         return Response(status_code=304, headers=headers)
 
     return Response(content=payload_bytes, media_type="application/json", headers=headers)

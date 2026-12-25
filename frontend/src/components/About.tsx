@@ -1,4 +1,5 @@
 import type { Profile } from "../types/api";
+import { ResponsiveImage } from "./ResponsiveImage";
 import { Section } from "./Section";
 
 interface AboutProps {
@@ -11,13 +12,14 @@ export function About({ profile }: AboutProps) {
       <div className="grid items-center gap-10 md:grid-cols-12">
         <div className="md:col-span-5">
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <img
+            <ResponsiveImage
               src={profile.about_image_url}
-              alt={`Photo of ${profile.name}`}
+              alt={profile.about_image_alt || `Photo of ${profile.name}`}
               loading="lazy"
               decoding="async"
               width={560}
               height={560}
+              sizes="(max-width: 768px) 100vw, 440px"
               className="aspect-square w-full rounded-xl object-cover"
             />
           </div>

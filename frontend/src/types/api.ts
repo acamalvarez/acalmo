@@ -28,7 +28,9 @@ export interface Profile {
   phone: string;
   resume_url: string;
   about_image_url: string;
+  about_image_alt?: string;
   avatar_url: string;
+  avatar_alt?: string;
   stats: StatItem[];
   socials: SocialLink[];
   certifications: Certification[];
@@ -42,6 +44,9 @@ export interface Project {
   url: string;
   repo_url: string;
   image: string;
+  image_alt?: string;
+  og_image?: string;
+  status?: string;
   tags: string[];
   featured: boolean;
   active: boolean;

@@ -40,12 +40,6 @@
   }
 }
 
-/* Skip off-screen layout & paint work for below-the-fold sections */
-.cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
-}
-
 /* Lightweight ambient hero glow without expensive blur-3xl GPU repaint */
 .hero-glow {
   background: radial-gradient(
