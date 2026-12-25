@@ -5,11 +5,12 @@ import { ChatbotWidget } from "../components/ChatbotWidget";
 import { ContactForm } from "../components/ContactForm";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Hero } from "../components/Hero";
+import { Projects } from "../components/Projects";
 import { Qualifications } from "../components/Qualifications";
 import { Skills } from "../components/Skills";
 import { useChatStream } from "../hooks/useChatStream";
 import { useRecaptcha } from "../hooks/useRecaptcha";
-import type { PortfolioData, Profile, PublicConfig, Qualification, Skill } from "../types/api";
+import type { PortfolioData, Profile, Project, PublicConfig, Qualification, Skill } from "../types/api";
 
 const MOCK_PROFILE: Profile = {
   name: "Andrés Álvarez",
@@ -447,6 +448,65 @@ describe("Qualifications & Skills", () => {
     fireEvent.click(cloudBtn);
     expect(backendBtn).toHaveAttribute("aria-expanded", "false");
     expect(cloudBtn).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("Projects", () => {
+  const MOCK_PROJECTS: Project[] = [
+    {
+      id: "salary-calculator",
+      title: "Colombian Payroll Calculator & Shift-Cost Optimizer",
+      description:
+        '100% client-side web app for calculating Colombian payroll (2015–2027) across weekly, 10-day, biweekly, and monthly periods, plus a "What-If" shift-cost optimizer comparing employer cost and take-home pay.',
+      url: "https://salario.acalmo.me/",
+      repo_url: "https://github.com/acamalvarez/calculadora-salario",
+      image: "/img/salary_calculator.webp",
+      tags: ["React 19", "Vite", "Tailwind CSS v4", "JavaScript", "Node.js (node:test)"],
+      featured: true,
+      active: true,
+    },
+    {
+      id: "lunarlab",
+      title: "LunarLab",
+      description: "Full-stack web application.",
+      url: "https://github.com/acamalvarez/",
+      repo_url: "https://github.com/acamalvarez/",
+      image: "/img/lunarlab.webp",
+      tags: ["Python", "Dash"],
+      featured: true,
+      active: true,
+    },
+  ];
+
+  it("renders lead featured project first with crawlable SEO links (no nofollow) and source code link", () => {
+    render(<Projects projects={MOCK_PROJECTS} />);
+
+    const headings = screen.getAllByRole("heading", { level: 3 });
+    expect(headings[0]).toHaveTextContent("Colombian Payroll Calculator & Shift-Cost Optimizer");
+    expect(headings[1]).toHaveTextContent("LunarLab");
+
+    const titleLink = screen.getByRole("link", {
+      name: "Colombian Payroll Calculator & Shift-Cost Optimizer",
+    });
+    expect(titleLink).toHaveAttribute("href", "https://salario.acalmo.me/");
+    expect(titleLink).toHaveAttribute("target", "_blank");
+    expect(titleLink).toHaveAttribute("rel", "noopener noreferrer");
+    expect(titleLink.getAttribute("rel")).not.toContain("nofollow");
+
+    const viewLinks = screen.getAllByRole("link", { name: /view project/i });
+    expect(viewLinks[0]).toHaveAttribute("href", "https://salario.acalmo.me/");
+    expect(viewLinks[0]).toHaveAttribute("target", "_blank");
+    expect(viewLinks[0]).toHaveAttribute("rel", "noopener noreferrer");
+    expect(viewLinks[0].getAttribute("rel")).not.toContain("nofollow");
+
+    const codeLinks = screen.getAllByRole("link", { name: /code/i });
+    expect(codeLinks).toHaveLength(1);
+    expect(codeLinks[0]).toHaveAttribute(
+      "href",
+      "https://github.com/acamalvarez/calculadora-salario",
+    );
+    expect(codeLinks[0]).toHaveAttribute("target", "_blank");
+    expect(codeLinks[0]).toHaveAttribute("rel", "noopener noreferrer");
   });
 });
 

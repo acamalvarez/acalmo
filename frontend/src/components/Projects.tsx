@@ -29,7 +29,14 @@ export function Projects({ projects }: ProjectsProps) {
 
             <div className="flex flex-1 flex-col p-6">
               <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-                {project.title}
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-teal-600 dark:hover:text-teal-400"
+                >
+                  {project.title}
+                </a>
               </h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {project.description}
@@ -56,7 +63,7 @@ export function Projects({ projects }: ProjectsProps) {
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-600 transition hover:text-teal-500 dark:text-teal-400 dark:hover:text-teal-300"
                 >
                   View Project
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                 </a>
 
                 {project.repo_url && project.repo_url !== project.url && (
@@ -66,7 +73,7 @@ export function Projects({ projects }: ProjectsProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                   >
-                    <Github className="h-3.5 w-3.5" />
+                    <Github aria-hidden="true" className="h-3.5 w-3.5" />
                     Code
                   </a>
                 )}

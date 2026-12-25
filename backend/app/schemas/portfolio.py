@@ -71,6 +71,7 @@ class Project(BaseModel):
     id: str
     title: str
     description: str
+    highlights: list[str] = Field(default_factory=list)
     url: HttpUrlStr
     repo_url: OptionalHttpUrlStr = ""
     image: SafeAssetUrlStr

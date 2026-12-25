@@ -1,3 +1,28 @@
+- id: "salary-calculator"
+  title: "Colombian Payroll Calculator & Shift-Cost Optimizer"
+  description: >-
+    100% client-side web app for calculating Colombian payroll (2015–2027) across weekly, 10-day,
+    biweekly, and monthly periods, plus a "What-If" shift-cost optimizer comparing employer cost
+    and take-home pay.
+  highlights:
+    - "Pure, framework-agnostic payroll & shift-simulation engine backed by 51 automated node:test unit tests."
+    - "Full Colombian labor-law rules (2015–2027): Ley 2101 (42 h/week, 210 divisor), Ley 2466 (7 p.m. night shift & 90%–100% Sunday surcharge), 19 official holidays (Ley 2578), FSP, 2027 progressive health & Art. 114-1 E.T. exoneration."
+    - "Side-by-side \"What-If\" Shift Optimizer to compare shift patterns (6×8 vs 6×7, 5×8, flexible 42 h, weekday rest days, 2×2×2) with team and 12-month cost projections."
+    - "Privacy-first architecture: runs entirely in the browser with localStorage persistence, shareable URLs, and print/PDF payslips."
+  url: "https://salario.acalmo.me/"
+  repo_url: "https://github.com/acamalvarez/calculadora-salario"
+  image: "/img/salary_calculator.webp"
+  tags:
+    - "React 19"
+    - "Vite"
+    - "Tailwind CSS v4"
+    - "JavaScript"
+    - "Node.js (node:test)"
+    - "GitHub Actions"
+    - "GitHub Pages"
+  featured: true
+  active: true
+
 - id: "lunarlab"
   title: "LunarLab"
   description: "Full-stack web application showcasing modern Python backend design and clean responsive UI."
@@ -8,19 +33,6 @@
     - "Python"
     - "Dash"
     - "Heroku"
-  featured: true
-  active: true
-
-- id: "salary-calculator"
-  title: "Salary Calculator"
-  description: "Interactive compensation and tax estimation calculator designed for clarity and quick comparisons."
-  url: "https://salario.acalmo.me"
-  repo_url: "https://github.com/acamalvarez/calculadora-salario"
-  image: "/img/salary_calculator.webp"
-  tags:
-    - "Javascript"
-    - "HTML"
-    - "CSS"
   featured: true
   active: true
 

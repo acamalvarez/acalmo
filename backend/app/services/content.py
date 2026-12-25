@@ -44,7 +44,10 @@ class PortfolioContent:
         lines.append("Featured Projects:")
         for project in self.projects:
             tags = ", ".join(project.tags)
-            lines.append(f"- {project.title} [{tags}]: {project.description} ({project.url})")
+            repo_note = f" | Repo: {project.repo_url}" if project.repo_url and project.repo_url != project.url else ""
+            lines.append(f"- {project.title} [{tags}]: {project.description} ({project.url}{repo_note})")
+            for highlight in project.highlights:
+                lines.append(f"  * {highlight}")
 
         if self.profile.certifications:
             lines.append("")

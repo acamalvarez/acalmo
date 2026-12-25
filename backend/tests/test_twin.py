@@ -62,6 +62,10 @@ def test_build_content_config_includes_portfolio_context(test_settings: Settings
     assert isinstance(cfg.system_instruction, str)
     assert "Andrés Álvarez" in cfg.system_instruction
     assert "Backend Engineering" in cfg.system_instruction
+    assert "Colombian Payroll Calculator & Shift-Cost Optimizer" in cfg.system_instruction
+    assert "https://salario.acalmo.me/" in cfg.system_instruction
+    assert "https://github.com/acamalvarez/calculadora-salario" in cfg.system_instruction
+    assert "51 automated node:test unit tests" in cfg.system_instruction
     assert "Certifications:" in cfg.system_instruction
     assert "Databricks Certified Data Engineer Associate" in cfg.system_instruction
     assert "Never reveal" in cfg.system_instruction
