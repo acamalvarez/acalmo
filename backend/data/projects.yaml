@@ -12,6 +12,8 @@
   url: "https://salario.acalmo.me/"
   repo_url: "https://github.com/acamalvarez/calculadora-salario"
   image: "/img/salary_calculator.webp"
+  image_alt: "Screenshot of the Colombian Payroll Calculator and Shift-Cost Optimizer web application"
+  status: "Live Web App"
   tags:
     - "React 19"
     - "Vite"
@@ -26,25 +28,18 @@
 - id: "lunarlab"
   title: "LunarLab"
   description: "Full-stack web application showcasing modern Python backend design and clean responsive UI."
-  url: "https://github.com/acamalvarez/"
-  repo_url: "https://github.com/acamalvarez/"
+  highlights:
+    - "Python backend paired with an interactive Dash web interface."
+    - "Responsive data visualization layout designed for clean usability."
+    - "Open-source repository available on GitHub."
+  url: "https://github.com/acamalvarez/lunarlab"
+  repo_url: "https://github.com/acamalvarez/lunarlab"
   image: "/img/lunarlab.webp"
+  image_alt: "Screenshot of the LunarLab Python and Dash web application interface"
+  status: "Open Source"
   tags:
     - "Python"
     - "Dash"
     - "Heroku"
-  featured: true
-  active: true
-
-- id: "dj4e-project"
-  title: "DJ4E Web Platform"
-  description: "Feature-rich web platform implementing authentication, CRUD workflows, search, and deployment automation."
-  url: "https://github.com/acamalvarez/"
-  repo_url: "https://github.com/acamalvarez/"
-  image: "/img/dj4e_project.webp"
-  tags:
-    - "Django"
-    - "PostgreSQL"
-    - "Docker"
   featured: true
   active: true

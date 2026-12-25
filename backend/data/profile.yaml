@@ -1,7 +1,7 @@
 name: "Andrés Álvarez"
 short_name: "Andrés Álvarez M"
 brand: "acalmo"
-role: "Python Developer"
+role: "Python & Cloud Engineer"
 tagline: "Building resilient Python backends, data pipelines, and AI-powered systems on Google Cloud."
 bio: >-
   Python developer with strong experience building production web applications with Django and FastAPI,
@@ -11,7 +11,9 @@ email: "hi@acalmo.me"
 phone: ""
 resume_url: "/pdf/resume-acam.pdf"
 about_image_url: "/img/about.webp"
+about_image_alt: "Andrés Álvarez, Python developer and Chemical Engineering Ph.D. in Medellín, Colombia"
 avatar_url: "/img/perfil.webp"
+avatar_alt: "Portrait of Andrés Álvarez, Python and Google Cloud Software Engineer"
 
 stats:
   - value: "5+"

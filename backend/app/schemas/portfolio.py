@@ -26,9 +26,16 @@ def _validate_safe_asset_url(value: str) -> str:
     return _validate_http_url(value)
 
 
+def _validate_optional_safe_asset_url(value: str) -> str:
+    if not value:
+        return value
+    return _validate_safe_asset_url(value)
+
+
 HttpUrlStr = Annotated[str, AfterValidator(_validate_http_url)]
 OptionalHttpUrlStr = Annotated[str, AfterValidator(_validate_optional_http_url)]
 SafeAssetUrlStr = Annotated[str, AfterValidator(_validate_safe_asset_url)]
+OptionalSafeAssetUrlStr = Annotated[str, AfterValidator(_validate_optional_safe_asset_url)]
 
 
 class StatItem(BaseModel):
@@ -61,7 +68,9 @@ class Profile(BaseModel):
     phone: str = ""
     resume_url: SafeAssetUrlStr
     about_image_url: SafeAssetUrlStr
+    about_image_alt: str = ""
     avatar_url: SafeAssetUrlStr
+    avatar_alt: str = ""
     stats: list[StatItem] = Field(default_factory=list)
     socials: list[SocialLink] = Field(default_factory=list)
     certifications: list[Certification] = Field(default_factory=list)
@@ -75,6 +84,9 @@ class Project(BaseModel):
     url: HttpUrlStr
     repo_url: OptionalHttpUrlStr = ""
     image: SafeAssetUrlStr
+    image_alt: str = ""
+    og_image: OptionalSafeAssetUrlStr = ""
+    status: str = ""
     tags: list[str] = Field(default_factory=list)
     featured: bool = True
     active: bool = True

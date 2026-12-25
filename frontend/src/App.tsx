@@ -1,17 +1,27 @@
 import { RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { About } from "./components/About";
 import { ChatbotWidget } from "./components/ChatbotWidget";
 import { ContactForm } from "./components/ContactForm";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
 import { Navbar } from "./components/Navbar";
+import { ProjectDetail } from "./components/ProjectDetail";
 import { Projects } from "./components/Projects";
 import { Publications } from "./components/Publications";
 import { Qualifications } from "./components/Qualifications";
 import { Skills } from "./components/Skills";
+import { usePathname } from "./hooks/usePathname";
 import { usePortfolio } from "./hooks/usePortfolio";
 import { useTheme } from "./hooks/useTheme";
+import type { PortfolioData } from "./types/api";
+
+const HOME_PAGE_TITLE = "Andrés Álvarez | Python, Cloud & AI Engineer — acalmo";
+
+interface AppProps {
+  initialData?: PortfolioData;
+  initialPath?: string;
+}
 
 function LoadingSkeleton() {
   return (
@@ -35,10 +45,29 @@ function LoadingSkeleton() {
   );
 }
 
-export function App() {
+export function App({ initialData, initialPath }: AppProps = {}) {
   const { theme, toggleTheme } = useTheme();
-  const { data, loading, error, retry } = usePortfolio();
+  const { data, loading, error, retry } = usePortfolio(initialData);
+  const { pathname, navigate } = usePathname(initialPath);
   const [chatOpen, setChatOpen] = useState(false);
+
+  const projectMatch = pathname.match(/^\/projects\/([^/]+)$/);
+  const matchedProjectId = projectMatch?.[1];
+  const activeProject =
+    data && matchedProjectId ? data.projects.find((p) => p.id === matchedProjectId) : undefined;
+  const isHome = pathname === "/";
+  const isSubpage = !isHome;
+
+  useEffect(() => {
+    if (typeof document === "undefined" || !data) return;
+    if (activeProject) {
+      document.title = `${activeProject.title} — ${data.profile.name} | ${data.profile.brand}`;
+    } else if (isHome) {
+      document.title = HOME_PAGE_TITLE;
+    } else {
+      document.title = `Page Not Found — ${data.profile.brand}`;
+    }
+  }, [activeProject, data, isHome]);
 
   if (loading) {
     return <LoadingSkeleton />;
@@ -79,19 +108,68 @@ export function App() {
         onToggleTheme={toggleTheme}
         onOpenChat={() => setChatOpen(true)}
         showPublications={data.publications.length > 0}
+        isSubpage={isSubpage}
+        onNavigate={navigate}
       />
 
       <main id="main-content">
-        <Hero profile={data.profile} onOpenChat={() => setChatOpen(true)} />
-        <About profile={data.profile} />
-        <Skills skills={data.skills} />
-        <Qualifications works={data.works} educations={data.educations} />
-        <Projects projects={data.projects} />
-        <Publications publications={data.publications} />
-        <ContactForm profile={data.profile} config={data.config} />
+        {activeProject ? (
+          <ProjectDetail
+            project={activeProject}
+            otherProjects={data.projects.filter((p) => p.id !== activeProject.id)}
+            profile={data.profile}
+            onNavigate={navigate}
+            onOpenChat={() => setChatOpen(true)}
+          />
+        ) : isHome ? (
+          <>
+            <Hero profile={data.profile} onOpenChat={() => setChatOpen(true)} />
+            <About profile={data.profile} />
+            <Skills skills={data.skills} />
+            <Qualifications works={data.works} educations={data.educations} />
+            <Projects projects={data.projects} onNavigate={navigate} />
+            <Publications publications={data.publications} />
+            <ContactForm profile={data.profile} config={data.config} />
+          </>
+        ) : (
+          <section className="mx-auto max-w-lg px-4 py-24 text-center">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400">
+              Error 404
+            </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Page not found
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              The page you&apos;re looking for doesn&apos;t exist or has been moved.
+            </p>
+            <a
+              href="/"
+              onClick={(event) => {
+                if (
+                  event.button === 0 &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey
+                ) {
+                  event.preventDefault();
+                  navigate("/");
+                }
+              }}
+              className="mt-6 inline-flex items-center rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-500"
+            >
+              Back to Portfolio
+            </a>
+          </section>
+        )}
       </main>
 
-      <Footer profile={data.profile} showPublications={data.publications.length > 0} />
+      <Footer
+        profile={data.profile}
+        showPublications={data.publications.length > 0}
+        isSubpage={isSubpage}
+        onNavigate={navigate}
+      />
       <ChatbotWidget open={chatOpen} onOpenChange={setChatOpen} config={data.config} />
     </div>
   );

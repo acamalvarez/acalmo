@@ -5,9 +5,11 @@ import { ChatbotWidget } from "../components/ChatbotWidget";
 import { ContactForm } from "../components/ContactForm";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Hero } from "../components/Hero";
+import { ProjectDetail } from "../components/ProjectDetail";
 import { Projects } from "../components/Projects";
 import { Qualifications } from "../components/Qualifications";
 import { Skills } from "../components/Skills";
+import { render as renderSsr } from "../entry-server";
 import { useChatStream } from "../hooks/useChatStream";
 import { useRecaptcha } from "../hooks/useRecaptcha";
 import type { PortfolioData, Profile, Project, PublicConfig, Qualification, Skill } from "../types/api";
@@ -425,27 +427,30 @@ describe("useRecaptcha", () => {
 });
 
 describe("Qualifications & Skills", () => {
-  it("switches between Work and Education tabs with linked tabpanel", () => {
+  it("keeps both Work and Education panels in the DOM and toggles hidden attribute", () => {
     render(<Qualifications works={MOCK_WORKS} educations={MOCK_EDUCATIONS} />);
 
-    const panel = screen.getByRole("tabpanel");
-    expect(panel).toHaveAttribute("aria-labelledby", "tab-work");
+    const workPanel = document.getElementById("panel-work")!;
+    const eduPanel = document.getElementById("panel-edu")!;
+    expect(workPanel).not.toHaveAttribute("hidden");
+    expect(eduPanel).toHaveAttribute("hidden");
     expect(screen.getByText("Python Software Engineer")).toBeInTheDocument();
+    expect(eduPanel).toHaveTextContent("Ph.D. in Chemical Engineering");
 
     fireEvent.click(screen.getByRole("tab", { name: /education/i }));
-    expect(panel).toHaveAttribute("aria-labelledby", "tab-edu");
-    expect(screen.getByText("Ph.D. in Chemical Engineering")).toBeInTheDocument();
+    expect(workPanel).toHaveAttribute("hidden");
+    expect(eduPanel).not.toHaveAttribute("hidden");
   });
 
-  it("toggles skill accordion expanded state", () => {
+  it("expands all skill groups by default and toggles each independently", () => {
     render(<Skills skills={MOCK_SKILLS} />);
     const backendBtn = screen.getByRole("button", { name: /backend engineering/i });
     const cloudBtn = screen.getByRole("button", { name: /cloud & devops/i });
 
     expect(backendBtn).toHaveAttribute("aria-expanded", "true");
-    expect(cloudBtn).toHaveAttribute("aria-expanded", "false");
+    expect(cloudBtn).toHaveAttribute("aria-expanded", "true");
 
-    fireEvent.click(cloudBtn);
+    fireEvent.click(backendBtn);
     expect(backendBtn).toHaveAttribute("aria-expanded", "false");
     expect(cloudBtn).toHaveAttribute("aria-expanded", "true");
   });
@@ -458,9 +463,14 @@ describe("Projects", () => {
       title: "Colombian Payroll Calculator & Shift-Cost Optimizer",
       description:
         '100% client-side web app for calculating Colombian payroll (2015–2027) across weekly, 10-day, biweekly, and monthly periods, plus a "What-If" shift-cost optimizer comparing employer cost and take-home pay.',
+      highlights: [
+        "Pure, framework-agnostic payroll & shift-simulation engine backed by 51 automated node:test unit tests.",
+        "Full Colombian labor-law rules (2015–2027).",
+      ],
       url: "https://salario.acalmo.me/",
       repo_url: "https://github.com/acamalvarez/calculadora-salario",
       image: "/img/salary_calculator.webp",
+      status: "Live Web App",
       tags: ["React 19", "Vite", "Tailwind CSS v4", "JavaScript", "Node.js (node:test)"],
       featured: true,
       active: true,
@@ -469,21 +479,26 @@ describe("Projects", () => {
       id: "lunarlab",
       title: "LunarLab",
       description: "Full-stack web application.",
-      url: "https://github.com/acamalvarez/",
-      repo_url: "https://github.com/acamalvarez/",
+      url: "https://github.com/acamalvarez/lunarlab",
+      repo_url: "https://github.com/acamalvarez/lunarlab",
       image: "/img/lunarlab.webp",
+      status: "Open Source",
       tags: ["Python", "Dash"],
       featured: true,
       active: true,
     },
   ];
 
-  it("renders lead featured project first with crawlable SEO links (no nofollow) and source code link", () => {
+  it("renders lead featured project first with crawlable SEO links (no nofollow), highlights, and case-study link", () => {
     render(<Projects projects={MOCK_PROJECTS} />);
 
     const headings = screen.getAllByRole("heading", { level: 3 });
     expect(headings[0]).toHaveTextContent("Colombian Payroll Calculator & Shift-Cost Optimizer");
     expect(headings[1]).toHaveTextContent("LunarLab");
+
+    expect(
+      screen.getByText(/51 automated node:test unit tests/i),
+    ).toBeInTheDocument();
 
     const titleLink = screen.getByRole("link", {
       name: "Colombian Payroll Calculator & Shift-Cost Optimizer",
@@ -507,6 +522,71 @@ describe("Projects", () => {
     );
     expect(codeLinks[0]).toHaveAttribute("target", "_blank");
     expect(codeLinks[0]).toHaveAttribute("rel", "noopener noreferrer");
+
+    const caseStudyLinks = screen.getAllByRole("link", { name: /case study/i });
+    expect(caseStudyLinks).toHaveLength(2);
+    expect(caseStudyLinks[0]).toHaveAttribute("href", "/projects/salary-calculator");
+    expect(caseStudyLinks[1]).toHaveAttribute("href", "/projects/lunarlab");
+  });
+
+  it("renders ProjectDetail with breadcrumbs, highlights, and appropriate CTAs for deployed vs open-source projects", () => {
+    const onNavigate = vi.fn();
+    const { rerender } = render(
+      <ProjectDetail
+        project={MOCK_PROJECTS[0]}
+        otherProjects={[MOCK_PROJECTS[1]]}
+        profile={MOCK_PROFILE}
+        onNavigate={onNavigate}
+        onOpenChat={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: MOCK_PROJECTS[0].title }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /launch live app/i })).toHaveAttribute(
+      "href",
+      "https://salario.acalmo.me/",
+    );
+    expect(screen.getByRole("link", { name: /view source code/i })).toHaveAttribute(
+      "href",
+      "https://github.com/acamalvarez/calculadora-salario",
+    );
+    expect(screen.getByText(/51 automated node:test unit tests/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("link", { name: /back to portfolio/i }));
+    expect(onNavigate).toHaveBeenCalledWith("/");
+
+    rerender(
+      <ProjectDetail
+        project={MOCK_PROJECTS[1]}
+        otherProjects={[MOCK_PROJECTS[0]]}
+        profile={MOCK_PROFILE}
+        onNavigate={onNavigate}
+        onOpenChat={() => {}}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /view on github/i })).toHaveAttribute(
+      "href",
+      "https://github.com/acamalvarez/lunarlab",
+    );
+    expect(screen.queryByRole("link", { name: /launch live app/i })).toBeNull();
+  });
+
+  it("prerenders full home and project detail HTML via SSR entry point", () => {
+    const ssrData: PortfolioData = { ...MOCK_PORTFOLIO, projects: MOCK_PROJECTS };
+
+    const homeHtml = renderSsr(ssrData, "/");
+    expect(homeHtml).toContain("<h1");
+    expect(homeHtml).toContain("Andrés Álvarez");
+    expect(homeHtml).toContain("Ph.D. in Chemical Engineering");
+    expect(homeHtml).toContain("/projects/salary-calculator");
+
+    const projectHtml = renderSsr(ssrData, "/projects/salary-calculator");
+    expect(projectHtml).toContain("Colombian Payroll Calculator");
+    expect(projectHtml).toContain("Key Highlights");
+    expect(projectHtml).toContain("Launch Live App");
   });
 });
 

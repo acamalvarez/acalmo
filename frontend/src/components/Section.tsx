@@ -14,7 +14,7 @@ export function Section({ id, eyebrow, title, headerAction, children, ref }: Sec
     <section
       ref={ref}
       id={id}
-      className="cv-auto scroll-mt-20 border-t border-slate-200/80 py-20 dark:border-slate-800/80"
+      className="scroll-mt-20 border-t border-slate-200/80 py-20 dark:border-slate-800/80"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div

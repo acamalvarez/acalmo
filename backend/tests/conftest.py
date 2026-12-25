@@ -23,6 +23,10 @@ def test_settings(tmp_path: Path) -> Settings:
     img_dir = dist_dir / "img"
     img_dir.mkdir()
     (img_dir / "perfil.webp").write_bytes(b"webp")
+    pdf_dir = dist_dir / "pdf"
+    pdf_dir.mkdir()
+    (pdf_dir / "resume-acam.pdf").write_bytes(b"%PDF-1.5")
+    (dist_dir / "site.webmanifest").write_text('{"name":"acalmo"}', encoding="utf-8")
     assets = dist_dir / "assets"
     assets.mkdir()
     (assets / "app.js").write_text("console.log('ok');", encoding="utf-8")
