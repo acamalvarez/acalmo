@@ -38,6 +38,7 @@ export interface Project {
   id: string;
   title: string;
   description: string;
+  highlights?: string[];
   url: string;
   repo_url: string;
   image: string;

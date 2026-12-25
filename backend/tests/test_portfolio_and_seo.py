@@ -76,6 +76,16 @@ def test_portfolio_endpoint_returns_typed_data_and_cache_headers(client: TestCli
 
     assert data["profile"]["name"] == "Andrés Álvarez"
     assert len(data["projects"]) >= 1
+    lead_project = data["projects"][0]
+    assert lead_project["id"] == "salary-calculator"
+    assert lead_project["title"] == "Colombian Payroll Calculator & Shift-Cost Optimizer"
+    assert lead_project["url"] == "https://salario.acalmo.me/"
+    assert lead_project["repo_url"] == "https://github.com/acamalvarez/calculadora-salario"
+    assert lead_project["image"] == "/img/salary_calculator.webp"
+    assert "React 19" in lead_project["tags"]
+    assert "Tailwind CSS v4" in lead_project["tags"]
+    assert "Node.js (node:test)" in lead_project["tags"]
+    assert len(lead_project["highlights"]) == 4
     assert len(data["skills"]) >= 1
     assert "experience_label" in data["skills"][0]
     assert len(data["works"]) >= 1
