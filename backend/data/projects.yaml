@@ -14,8 +14,8 @@
 - id: "salary-calculator"
   title: "Salary Calculator"
   description: "Interactive compensation and tax estimation calculator designed for clarity and quick comparisons."
-  url: "https://github.com/acamalvarez/"
-  repo_url: "https://github.com/acamalvarez/"
+  url: "https://salario.acalmo.me"
+  repo_url: "https://github.com/acamalvarez/calculadora-salario"
   image: "/img/salary_calculator.webp"
   tags:
     - "Javascript"
