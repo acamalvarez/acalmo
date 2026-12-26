@@ -66,6 +66,7 @@ def test_sitemap_xml(client: TestClient) -> None:
     assert response.headers["content-type"].startswith("application/xml")
     assert response.headers["cache-control"] == "public, max-age=3600"
     assert "<loc>https://acalmo.me/</loc>" in response.text
+    assert "<loc>https://acalmo.me/projects/concept-cartographer</loc>" in response.text
     assert "<loc>https://acalmo.me/projects/salary-calculator</loc>" in response.text
     assert "<loc>https://acalmo.me/projects/lunarlab</loc>" in response.text
     assert "dj4e-project" not in response.text
@@ -90,6 +91,9 @@ def test_llms_txt_exposes_structured_markdown_summary(client: TestClient) -> Non
     assert "# Andrés Álvarez (acalmo)" in response.text
     assert "## About" in response.text
     assert "Backend & API Architecture" in response.text
+    assert "https://acalmo.me/projects/concept-cartographer" in response.text
+    assert "https://carto.acalmo.me/" in response.text
+    assert "https://github.com/acamalvarez/concept-cartographer-web" in response.text
     assert "https://acalmo.me/projects/salary-calculator" in response.text
     assert "https://salario.acalmo.me/" in response.text
     assert "https://github.com/acamalvarez/lunarlab" in response.text
@@ -118,10 +122,25 @@ def test_portfolio_endpoint_returns_typed_data_and_cache_headers(client: TestCli
     assert data["profile"]["about_image_url"] == ""
     assert len(data["profile"]["about_paragraphs"]) >= 2
     assert len(data["profile"]["focus_areas"]) == 3
-    assert len(data["projects"]) == 2
+    assert len(data["projects"]) == 3
     project_ids = [p["id"] for p in data["projects"]]
     assert "dj4e-project" not in project_ids
-    lead_project = data["projects"][0]
+
+    carto = data["projects"][0]
+    assert carto["id"] == "concept-cartographer"
+    assert carto["title"] == "Concept Cartographer"
+    assert carto["url"] == "https://carto.acalmo.me/"
+    assert carto["repo_url"] == "https://github.com/acamalvarez/concept-cartographer-web"
+    assert carto["image"] == "/img/concept_cartographer.webp"
+    assert carto["status"] == "Live Web App"
+    assert "Three.js" in carto["tags"]
+    assert "FastAPI" in carto["tags"]
+    assert "fastembed (ONNX)" in carto["tags"]
+    assert "ripser (TDA)" in carto["tags"]
+    assert "Cloud Run" in carto["tags"]
+    assert len(carto["highlights"]) == 6
+
+    lead_project = data["projects"][1]
     assert lead_project["id"] == "salary-calculator"
     assert lead_project["title"] == "Colombian Payroll Calculator & Shift-Cost Optimizer"
     assert lead_project["url"] == "https://salario.acalmo.me/"
@@ -133,7 +152,7 @@ def test_portfolio_endpoint_returns_typed_data_and_cache_headers(client: TestCli
     assert "Node.js (node:test)" in lead_project["tags"]
     assert len(lead_project["highlights"]) == 4
 
-    lunarlab = data["projects"][1]
+    lunarlab = data["projects"][2]
     assert lunarlab["id"] == "lunarlab"
     assert lunarlab["url"] == "https://github.com/acamalvarez/lunarlab"
     assert lunarlab["repo_url"] == "https://github.com/acamalvarez/lunarlab"

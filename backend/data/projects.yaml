@@ -1,3 +1,36 @@
+- id: "concept-cartographer"
+  title: "Concept Cartographer"
+  description: >-
+    Interactive 3D web application for exploring semantic embedding manifolds, running
+    high-dimensional vector arithmetic, and visualizing 1D persistent homology (TDA) loops in the
+    browser. Built with a contract-first architecture pairing a thin React/Three.js frontend on
+    Cloudflare Pages with a thick Python/FastAPI backend on Google Cloud Run.
+  highlights:
+    - "Instanced 3D point cloud (Three.js, React Three Fiber, Drei) with deterministic category colors, hover tooltips, orbit controls, and smooth damped interpolation between UMAP and PCA projections."
+    - "Vector arithmetic explorer computing L2-normalized resultant vectors (e.g., A - B + C), inverse-distance k-NN barycentric projection (k=5) into 3D PCA/UMAP spaces, glowing trajectories, and top-5 cosine nearest neighbors."
+    - "1D persistent homology (H1) topological loop extraction via ripser with real-time persistence threshold (ε) filtering and 2–5 K-Means clusters."
+    - "Live custom corpus mapping (10–300 concepts or .txt / .md upload) using fastembed (ONNX Runtime, BAAI/bge-small-en-v1.5), SlowAPI rate limiting (5/min), in-memory LRU cache, and SSE progress streaming."
+    - "Production-hardened Cloud Run deployment via multi-stage Docker and GitHub Actions (Workload Identity Federation) with pre-baked ONNX weights, pre-warmed Numba JIT cache, and lazy ML/TDA loading for fast cold starts."
+    - "Contract-first API with Pydantic v2 / OpenAPI schemas generating TypeScript types and shareable URL state."
+  url: "https://carto.acalmo.me/"
+  repo_url: "https://github.com/acamalvarez/concept-cartographer-web"
+  image: "/img/concept_cartographer.webp"
+  image_alt: "Abstract 3D visualization of a semantic embedding manifold with colored concept clusters, vector trajectories, and persistent homology loops"
+  status: "Live Web App"
+  tags:
+    - "Python 3.14"
+    - "FastAPI"
+    - "fastembed (ONNX)"
+    - "UMAP / PCA"
+    - "ripser (TDA)"
+    - "React 19"
+    - "TypeScript"
+    - "Three.js"
+    - "Cloud Run"
+    - "Cloudflare Pages"
+  featured: true
+  active: true
+
 - id: "salary-calculator"
   title: "Colombian Payroll Calculator & Shift-Cost Optimizer"
   description: >-
