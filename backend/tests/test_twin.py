@@ -62,6 +62,11 @@ def test_build_content_config_includes_portfolio_context(test_settings: Settings
     assert isinstance(cfg.system_instruction, str)
     assert "Andrés Álvarez" in cfg.system_instruction
     assert "Backend Engineering" in cfg.system_instruction
+    assert "Concept Cartographer" in cfg.system_instruction
+    assert "https://carto.acalmo.me/" in cfg.system_instruction
+    assert "https://github.com/acamalvarez/concept-cartographer-web" in cfg.system_instruction
+    assert "fastembed" in cfg.system_instruction
+    assert "ripser" in cfg.system_instruction
     assert "Colombian Payroll Calculator & Shift-Cost Optimizer" in cfg.system_instruction
     assert "https://salario.acalmo.me/" in cfg.system_instruction
     assert "https://github.com/acamalvarez/calculadora-salario" in cfg.system_instruction
